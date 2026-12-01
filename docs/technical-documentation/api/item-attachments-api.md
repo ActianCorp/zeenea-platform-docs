@@ -32,7 +32,7 @@ For more information about item attachments, see [Item Attachments](../../featur
 | Supported item types | All catalog item types |
 
 !!! note
-    The `maximumFileSizeInBytes` value returned when requesting an upload slot (step 1 below) is the limit of the file transfer. The 10,000,000-byte limit above is the one that applies to attachments.
+    The `maximumFileSizeInBytes` value returned when requesting an upload slot (step 1 below) is the limit of the file transfer. The 10,000,000 bytes limit above is the one that applies to attachments.
 
 Additional considerations:
 
@@ -47,7 +47,7 @@ Uploading an attachment requires three steps:
 2. Upload the file to storage.
 3. Attach the uploaded file to the catalog item.
 
-### Step 1. Request an Upload Slot
+### Step 1: Request an Upload Slot
 
 Request a temporary upload location.
 
@@ -81,7 +81,7 @@ curl -X POST "https://<TENANT>.zeenea.app/api/rest/file-uploads" \
 !!! note
     Upload slots are temporary. Therefore, complete steps 2 and 3 soon after requesting the upload slot.
 
-### Step 2. Upload the File
+### Step 2: Upload the File
 
 Upload the file's raw bytes using an HTTP `PUT` request to `uploadParameters.url`.
 
@@ -97,7 +97,7 @@ curl -X PUT "<UPLOAD_URL>" \
 
 A successful upload returns HTTP `200`.
 
-### Step 3. Attach the File to an Item
+### Step 3: Attach the File to an Item
 
 Associate the uploaded file with an item.
 
