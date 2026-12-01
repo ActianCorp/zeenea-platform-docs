@@ -7,7 +7,7 @@
 
 ## Installing the Generic JDBC Connector Plugin
 
-1. Download the Generic JDBC connector plugin from [Connector Downloads](../connectors-list.md), or download directly at [https://plugins.zeenea.app/jdbc-connector-plugin/jdbc-connector-plugin-74.zip](https://plugins.zeenea.app/jdbc-connector-plugin/jdbc-connector-plugin-74.zip).
+1. Download the Generic JDBC connector plugin from [Connector Downloads](../connectors-list.md).
 2. Move the zip file to the `[scanner_install_dir]/plugins` folder. **Do not unzip the archive**.
 
 ## Installing Ingres Drivers
