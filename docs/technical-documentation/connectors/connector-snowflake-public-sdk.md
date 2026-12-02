@@ -1,6 +1,6 @@
-# Snowflake Public SDK Connector Guide
+# Snowflake Connector Guide
 
-The Snowflake Public SDK connector catalogs your Snowflake metadata —
+The Snowflake connector, based on the Public Connector SDK, catalogs your Snowflake metadata —
 tables, dynamic tables, table fields, views and more — and enriches it with lineage, data classification and
 tags, across one or several Snowflake accounts.
 
@@ -432,7 +432,7 @@ GRANT SELECT ON FUTURE DYNAMIC TABLES IN DATABASE <DB> TO ROLE SCANNER;
 
 ## Configuration reference
 
-The table below lists the properties available in a Snowflake Public SDK connection file.
+The table below lists the properties available in a Snowflake connection file.
 
 !!! note
     A template of the configuration file is available in [this repository](https://github.com/zeenea/connector-conf-templates/tree/main/templates).
