@@ -61,7 +61,7 @@ This section highlights the primary visual changes introduced as part of the reb
 
 No. The UI refresh is applied automatically with zero downtime. Bookmarks, SSO configurations, APIs, and scanner integrations continue to work without interruption.
 
-### Are URLs or email sender addresses changing?
+### Are URLs or email sender addresses changing right now?
 
 No. This update covers visual UI branding only. Separate documentation and advance notice will be provided before any URL or sender address migrations take place.
 
