@@ -96,7 +96,9 @@ A Consumption Locations Descriptor is a special attachment that can be associate
 
 When configured, the descriptor provides predefined destination information for access request workflows.
 
-In Explorer, when a requester selects a Use Case with a Consumption Locations Descriptor, the access request form allows the requester to select a destination defined by the descriptor.
+For more information about consumption locations, see [Consumption Locations (Beta)](access-requests.md#consumption-locations-beta).
+
+For information about the descriptor format, upload process, and validation rules, see [Item Attachments API)](../../technical-documentation/api/item-attachments-api.md).
 
 In attachment lists, Consumption Locations Descriptors are displayed separately from other attachments. The descriptor appears first in the list and is displayed as *Consumption locations descriptor: file name*. Other attachments are displayed using only the file name.
 

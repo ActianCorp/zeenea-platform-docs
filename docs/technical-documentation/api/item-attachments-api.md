@@ -12,7 +12,7 @@ For more information about item attachments, see [Item Attachments](../../featur
 | List attachments | Retrieve all attachments associated with an item |
 | Download attachment | Download an attachment |
 | Delete attachment | Remove an attachment |
-| Upload consumption locations descriptor (Beta) | Associate a consumption locations descriptor with a Use Case |
+| Upload consumption locations descriptor (Beta) | Upload or replace the consumption locations descriptor used by Access Requests |
 
 ## Prerequisites
 
@@ -121,7 +121,7 @@ curl -X POST "https://<TENANT>.zeenea.app/api/rest/item-attachments" \
 | `itemKey` | Yes | Item key of the catalog item |
 | `fileUploadId` | Yes | Upload slot `id` returned in step 1. The file must already be uploaded. |
 | `fileName` | Yes | Display name of the attachment. |
-| `attachmentType` | No | Use `consumption_locations_descriptor` when uploading a Consumption Locations Descriptor. Omit this field for ordinary files. |
+| `attachmentType` | No | Use `consumption_locations_descriptor` when uploading a Consumption Locations Descriptor. Omit this field for ordinary files. `consumption_locations_descriptor` is accepted only when `itemKey` identifies a Use Case. Requests for any other item type are rejected. |
 
 **Response `201 Created`:**
 
@@ -243,7 +243,7 @@ curl -X DELETE "https://<TENANT>.zeenea.app/api/rest/item-attachments/<ATTACHMEN
 
 ## Replace an Attachment
 
-### Replace a Ordinary files
+### Replace Ordinary Files
 
 Ordinary files are not replaced automatically.
 
@@ -261,20 +261,78 @@ Uploading a new descriptor automatically replaces the existing one.
 
 The replacement is atomic, so users never see both versions simultaneously.
 
+!!! note
+    Existing access requests are not affected by descriptor replacement. Requests retain the consumption location selected when they were submitted.
+
 ## Consumption Locations Descriptor (Beta)
 
 A Consumption Locations Descriptor is a special attachment that defines the destinations available for a Use Case during access request workflows.
 
-Consumption locations allow an access request to specify the exact destination where data will be used, so that requests arrive ready to provision. 
+For more information about consumption locations, see [Consumption Locations (Beta)](../../features-applications/cross-application-features/access-requests.md#consumption-locations-beta).
 
 A destination follows the structure of the target platform. For example:
+
 - **Snowflake**: account, region, and environment
 - **Foundry**: project and access group
 - **AWS**: account and region
 
-Define destinations in a YAML file and attach the file to a Use Case using the attachment upload process described above, using `"attachmentType": "consumption_locations_descriptor"`. 
+Define destinations in a YAML file and attach the file to a Use Case using the attachment upload process described above, using `"attachmentType": "consumption_locations_descriptor"`. `consumption_locations_descriptor` is accepted only for Use Cases. Requests that target any other item type are rejected.
 
-The platform validates the descriptor when you attach it and reports any validation errors immediately. 
+A Use Case can have only one descriptor. Repeating the upload process replaces the existing descriptor in a single atomic operation, so users never see multiple descriptors.
+
+The platform validates the descriptor when you attach it and reports any validation errors immediately. After a descriptor is successfully attached, it becomes available in the Use Case **Attachments** section in Explorer and Studio. Users can download the descriptor using its original file name.
+
+!!! tip
+    After attaching the descriptor, open the access request form in Explorer, select the Use Case, and verify that the **Consumption Location** section is displayed as expected. For more information, see [Consumption Location in the Access Request Form](../../features-applications/cross-application-features/access-requests.md#consumption-location-in-the-access-request-form).
+
+### Descriptor Format
+
+The descriptor is a UTF-8 encoded YAML file. All text values must be non-empty. Fields other than those described below are not allowed.
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `version` | Yes | Must be `"1.0"`. |
+| `servers` | Yes | List of available destinations. Each entry represents a destination. |
+
+Each entry in `servers` has a `type`:
+
+| Type | Required Fields | Destination Hierarchy |
+| --- | --- | --- |
+| `snowflake` | `account`, `region`, `environment` | Account → Region → Environment |
+| `foundry` | `project`, `role` | Project → Access group |
+| `aws` | `account`, `region` | Account → Region |
+
+Additional rules:
+
+- For `foundry`, `role` represents the access group displayed to requesters. The value is free text.
+- Only one `aws` entry is allowed in a descriptor.
+- To offer multiple destination options, repeat the entry and change only the field that differs. For example, two Snowflake entries with the same account and region but different environment values allow requesters to select either environment for that account and region.
+
+**Example:**
+
+```yaml
+version: "1.0"
+servers:
+  - type: snowflake
+    account: "ACCT-0002"
+    region: "eu-west-1"
+    environment: "dev"
+  - type: snowflake
+    account: "ACCT-0002"
+    region: "us-east-1"
+    environment: "prod"
+  - type: foundry
+    project: "customer-360-eu-delivery"
+    role: "viewer"
+  - type: foundry
+    project: "customer-360-eu-delivery"
+    role: "editor"
+  - type: aws
+    account: "111122223333"
+    region: "eu-west-1"
+```
+
+All values, such as account names, region codes, project names, and IDs, are displayed to requesters exactly as defined in the descriptor and are never translated.
 
 ## Error Responses
 
@@ -301,7 +359,7 @@ Common errors include:
 | Step 3: Attach file | 400 | The item already contains 20 uploaded attachments. | Delete an attachment, then upload again. |
 | Step 3: Attach file | 400 | `attachmentType` is not `consumption_locations_descriptor`. | Omit the field, or use the accepted value. |
 | Step 3: Attach file | 400 | The file did not pass the security scan (`attachment-rejected-by-scan`). | Do not retry the same file. |
-| Step 3: Attach file | 400 | Invalid descriptor. The response lists each error. | Correct the validation errors and repeat the three steps. |
+| Step 3: Attach file | 400 | Invalid descriptor. The response lists each schema error, such as invalid YAML, a missing or incorrect `version`, a missing `servers` list, a missing required field, or an unknown field. | Correct the validation errors and repeat the three steps. |
 | Step 3: Attach file | 403 | The caller does not have the edit documentation permission on the item. | Use a caller with the required permissions. |
 | Step 3: Attach file | 404 | Wrong `itemKey`, or attachments are not enabled for the tenant. | Verify the item key or contact Actian. |
 | Step 3: Attach file | 409 | The security scan is not complete (`attachment-scan-pending`). The response includes `Retry-After`. | Wait for the duration specified in `Retry-After`, then retry step 3 only. Do not upload the file again. |
