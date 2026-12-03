@@ -87,13 +87,11 @@ Contract Owners review incoming suggestions and determine how they should be han
 
 When one or more suggestions require review, they appear in the **Inbox**. If you open the draft contract directly, a notification banner displays the number of pending suggestions, and suggestion indicators appear next to the affected fields, sections, or contract areas.
 
-Selecting a suggestion in the **Inbox** opens the associated contract and navigates directly to the relevant section, where you can review and process the suggestion.
-
 To review suggestions from the **Inbox**:
 
 1. Open the **Inbox**. 
 2. Locate the suggestion that requires review. 
-3. Select the Open icon next to the suggestion to open the associated contract and navigate to the relevant section.
+3. Select the **Open in contract** button next to the suggestion to open the associated contract and navigate to the relevant section.
 4. Review the proposed change and any related comments. 
 5. Decide whether to accept or reject the suggestion.
 
@@ -102,11 +100,21 @@ Alternatively, you can open the draft contract directly and use the notification
 For each suggestion, a Contract Owner can:
 
 * **Accept** the suggestion and apply the proposed change to the Draft.
-* **Decline** the suggestion if the proposed change should not be applied.
+* **Reject** the suggestion if the proposed change should not be applied.
 
 !!! warning "Important"
     Suggestions and comments support the review process but do not modify the contract content until a Contract Owner accepts the suggestion.
 
-Resolved suggestions and comments remain available in the **Resolved** and **My Suggestions** views of the **Inbox**. You can view the decision taken, the user who processed the suggestion, the resolution date and time, and any reason provided for the decision.
+## View Resolved Suggestions
 
-You can also expand a resolved item to view additional details, including the proposed change and the full discussion history.
+Resolved suggestions and comments remain available in the **Resolved** and **My Suggestions** views of the **Inbox**. For each resolved suggestion, you can view:
+
+* The user who submitted the suggestion.
+* The contract section where the suggestion was made.
+* When the suggestion was submitted.
+* The user who resolved the suggestion.
+* The resolution date and time.
+* The associated contract version.
+* The resolution status (**Accepted** or **Rejected**).
+
+You can also expand a resolved item to view additional details, including the proposed change, any reason provided for the decision, and the complete discussion history.
