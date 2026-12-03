@@ -1,6 +1,6 @@
-# Snowflake Connector Guide
+# Snowflake (V2) Connector Guide
 
-The Snowflake connector, based on the Public Connector SDK, catalogs your Snowflake metadata —
+The Snowflake (V2) connector, based on the Public Connector SDK, catalogs your Snowflake metadata —
 tables, dynamic tables, table fields, views and more — and enriches it with lineage, data classification and
 tags, across one or several Snowflake accounts.
 
