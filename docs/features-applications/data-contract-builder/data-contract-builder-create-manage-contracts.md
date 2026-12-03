@@ -7,57 +7,33 @@ search:
 
 ## Create Contract
 
-### Create a Contract from Scratch
+To create a contract, select **Create contract** in the **Contracts** section.
 
-You can create an empty draft contract and fill in all the details manually.
+The **Create a data contract** page opens and provides multiple options for creating one or more contracts.
 
-1. Select **Create Contract**.
-   
-     The contract creation window opens.
+**Create one contract**
 
-2. Click **Create empty contract**.
-     
-     The new contract creation window opens.
+* **Import YAML:** Create a contract from an existing ODCS YAML file. See [Import an Existing ODCS YAML Contract](#import-an-existing-odcs-yaml-contract).
+* **Import DDL:** Generate a contract schema from SQL DDL statements. See [Create a Contract from DDL](#create-a-contract-from-ddl).
+* **Creation Wizard:** Create a draft contract by completing a guided workflow with the minimum required information. See [Create a Contract Using the Creation Wizard](#create-a-contract-using-the-creation-wizard).
+* **Start from scratch:** Create an empty draft contract and manually define all contract information. See [Create a Contract from Scratch](#create-a-contract-from-scratch).
 
-3. Complete the contract information. For more information about the available sections and fields, see [Configure Contract Information](#configure-contract-information).
+**Create multiple contracts**
 
-### Create a Contract from DDL
-
-Use this method when a SQL schema already exists.
-
-1. Select **Create Contract**.
-     
-     The contract creation window opens.
-
-2. Click **Continue with DDL import**.
-     
-     The Import from SQL window opens.
-
-3. Paste or upload the SQL DDL.
-4. Review validation messages and resolve blocking errors if any.
-5. Click **Import schema** to create the draft contract.
-6. Resolve any parsing issue or unsupported syntax.
-7. Complete the remaining contract information. For more information about the available sections and fields, see [Configure Contract Information](#configure-contract-information).
-
-!!! note
-    DDL import generates the data model but does not populate business metadata such as ownership, descriptions, roles, service-level objectives, or quality rules.
+* **Bulk import YAML:** Import multiple ODCS YAML contracts in a single operation. See [Bulk Import YAML Contracts](#bulk-import-yaml-contracts).
 
 ### Import an Existing ODCS YAML Contract
 
 You can import an existing ODCS YAML contract to create a new contract in DCB.
 
-1. Select **Create Contract**.
+1. Select **Import YAML**.
      
-     The contract creation window opens.
-
-2. Click **Continue with YAML import**.
+     The **Import from YAML** window opens.
      
-     The Import from YAML window opens.
-     
-3. Upload a YAML file or paste YAML content.
-4. Review validation messages.
-5. Resolve blocking errors if any.
-6. Click **Import schema** to create the contract.
+2. Upload a YAML file or paste YAML content.
+3. Review validation messages.
+4. Resolve blocking errors if any.
+5. Click **Import schema** to create the contract.
    
 DCB preserves the lifecycle status and version declared in the YAML when they are valid and supported.
 
@@ -65,33 +41,81 @@ A contract imported as **Draft** remains editable by its **Contract Owner**. A c
 
 If an imported identifier is not a valid UUID, DCB imports the contract with a blocking error and proposes a valid UUID. The Contract Owner must accept the proposed UUID or provide another valid UUID.
 
+### Create a Contract from DDL
+
+Use this method when a SQL schema already exists.
+
+1. Select **Import DDL**.
+     
+     The **Import from DDL** window opens.
+
+2. Paste or upload the SQL DDL.
+3. Review validation messages and resolve blocking errors if any.
+4. Click **Import schema** to create the draft contract.
+5. Resolve any parsing issue or unsupported syntax.
+6. Complete the remaining contract information. For more information about the available sections and fields, see [Configure Contract Information](#configure-contract-information).
+
+!!! note
+    DDL import generates the data model but does not populate business metadata such as ownership, descriptions, roles, service-level objectives, or quality rules.
+
+### Create a Contract Using the Creation Wizard
+
+The contract creation wizard helps you quickly create a draft contract by guiding you through the minimum information required to get started. After the contract is created, you can continue configuring the remaining contract details and publish it.
+
+1. Select **Creation Wizard**.
+
+    The **Create a data contract** page opens.
+
+2. Enter a contract name, and then select **Next**.
+3. Select a business domain for the contract and, optionally, provide a description of its purpose. 
+4. Select **Next**.
+5. Define the initial schema:
+   
+    1. Enter a table name.
+    2. Add a field by specifying its **Name**, **Physical name**, and **Type**.
+    3. Select **Next**.
+
+6. Optionally, add one or more contributors, and then select **Next**.
+
+7. Optionally, add responsible roles and assign users to those roles, and then select **Next**.
+8. Review the contract summary, and then select **Create Contract**.
+    
+    The contract is created as a draft.
+
+9. Complete the remaining contract information. For more information about the available sections and fields, see [Configure Contract Information](#configure-contract-information).
+
+### Create a Contract from Scratch
+
+You can create an empty draft contract and fill in all the details manually.
+
+1. Select **Start from scratch**.
+     
+     The new contract creation window opens.
+
+2. Complete the contract information. For more information about the available sections and fields, see [Configure Contract Information](#configure-contract-information).
 
 ### Bulk Import YAML Contracts
 
 You can use this method to import multiple existing ODCS YAML contracts in a single operation.
 
-1. Select **Create Contract**.
-
-     The contract creation window opens.
-
-2. Click **Continue with bulk import**.
+1. Select **Bulk import YAML**.
 
      The **Bulk import from YAML** window opens.
 
-3. Drag and drop YAML files into the upload area or click the upload area to browse for files.
+2. Drag and drop YAML files into the upload area or click the upload area to browse for files.
 
     !!! note
         Bulk import supports only `.yaml` and `.yml` files. Each uploaded file must not exceed 1 MB in size.
 
-4. Review the uploaded files.
+3. Review the uploaded files.
 
      DCB validates each uploaded file and displays the upload status.
 
-5. Click **Review files**.
+4. Click **Review files**.
 
      The **Review this batch** window opens and displays the contracts detected in the uploaded files.
 
-6. Review the detected contracts.
+5. Review the detected contracts.
 
      The review window displays the following information for each file:
 
@@ -100,18 +124,18 @@ You can use this method to import multiple existing ODCS YAML contracts in a sin
      * Version
      * Status
 
-7. Click **Confirm import**.
+6. Click **Confirm import**.
 
      DCB imports all valid contracts and displays the import results.
 
-8. Review the import results.
+7. Review the import results.
 
      The Import results window displays the status of each uploaded file.
 
      * **Imported**: The contract was successfully created.
      * **Skipped**: The contract was not imported. The reason is displayed in the results table.
 
-9. Select one of the following actions:
+8. Select one of the following actions:
 
       * **Open** to open an imported contract.
       * **Import more** to start another bulk import operation.
