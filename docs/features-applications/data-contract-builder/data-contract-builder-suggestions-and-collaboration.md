@@ -90,8 +90,14 @@ When one or more suggestions require review, they appear in the **Inbox**. If yo
 To review suggestions from the **Inbox**:
 
 1. Open the **Inbox**. 
+    
+    The **To review** view displays suggestions that require review.
+
 2. Locate the suggestion that requires review. 
-3. Select the **Open in contract** button next to the suggestion to open the associated contract and navigate to the relevant section.
+3. Select the **Open in contract** next to the suggestion.
+    
+    The associated draft contract opens and navigates directly to the section where the suggestion was made.
+
 4. Review the proposed change and any related comments. 
 5. Decide whether to accept or reject the suggestion.
 
@@ -107,7 +113,7 @@ For each suggestion, a Contract Owner can:
 
 ## View Resolved Suggestions
 
-Resolved suggestions and comments remain available in the **Resolved** and **My Suggestions** views of the **Inbox**. For each resolved suggestion, you can view:
+Resolved suggestions and comments remain available in the **Resolved** and **My suggestions** views of the **Inbox**. For each resolved suggestion, you can view:
 
 * The user who submitted the suggestion.
 * The contract section where the suggestion was made.
