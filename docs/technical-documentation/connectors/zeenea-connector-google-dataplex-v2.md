@@ -22,7 +22,7 @@ read from the Google Cloud Data Lineage API, across one or several Google Cloud 
 | **Lineage** | |
 | Table transformation & copy jobs | :material-check-circle:{ .green } Supported — table-to-table, and field-to-field with `data_lineage_streaming`¹ |
 | Views | :material-check-circle:{ .green } Table-to-table, only from the Data Lineage API² |
-| Jobs run in another project | :material-check-circle:{ .green } Supported with `search_links` and `data_lineage_streaming` — not with the default `process_crawl` |
+| Jobs run in another project | :material-check-circle:{ .green } Supported with `data_lineage_api` and `data_lineage_streaming` — not with the default `process_crawl` |
 | Load jobs from Cloud Storage | :material-close-circle:{ .red } Not supported — Cloud Storage sources are skipped |
 | **Classification & governance** | |
 | Dataplex aspects (other than schema and table type), BigQuery labels | :material-close-circle:{ .red } Not supported |
@@ -282,14 +282,18 @@ Lineage is materialized as **Data processes** that link input and output assets
 Lineage is read from the **Google Cloud Data Lineage API**, through one of three strategies,
 selected with `lineage.strategy`:
 
-| Strategy | Level | How it reads | Jobs run in another project |
-| :--- | :--- | :--- | :--- |
-| **`process_crawl`** *(default)* | Table-to-table | For each table: every lineage process of the table's project, the **last run** of each, and that run's events | Not read |
-| **`search_links`** | Table-to-table | One `searchLinks` search per table | Read, with permission on that project |
-| **`data_lineage_streaming`** | Table-to-table and **field-to-field** | One `SearchLineageStreaming` call per table | Read, with permission on that project |
+| Strategy | Level | When to use | How it reads | Jobs run in another project |
+| :--- | :--- | :--- | :--- | :--- |
+| **`process_crawl`** *(default)* | Table-to-table | Only to keep reading lineage the way earlier connector versions did. It reads less than `data_lineage_api` (last run of each process, table's own project only), so it can miss links, and it slows down as the number of lineage processes grows | For each table: every lineage process of the table's project, the **last run** of each, and that run's events | Not read |
+| **`data_lineage_api`** | Table-to-table | Table-level lineage on projects with many lineage processes, or written by jobs run in another project | One `searchLinks` search per table | Read, with permission on that project |
+| **`data_lineage_streaming`** | Table-to-table and **field-to-field** | When you need field-to-field lineage; one call per table, like `data_lineage_api` | One `SearchLineageStreaming` call per table | Read, with permission on that project |
 
 The value is case-insensitive. Any other value fails the connection creation with
 `Invalid lineage.strategy value: '…'`.
+
+!!! note "Renamed strategy"
+    In version 2.1.0, `data_lineage_api` was named `search_links`. That value is no longer
+    accepted: replace it with `data_lineage_api` before upgrading.
 
 Every strategy reads lineage at the location of the entry — falling back to
 `scope.location_id` when the entry has none — and drops a link whose source is the table itself.
@@ -315,10 +319,10 @@ with the number of tables times the number of lineage processes of their project
   warning per read; the table then gets the lineage read so far.
 
 !!! tip
-    On a project with many lineage processes, prefer `search_links`: one search per table,
+    On a project with many lineage processes, prefer `data_lineage_api`: one search per table,
     whatever the number of processes.
 
-**`search_links`** searches the links whose target is the table, one search per table. It reads
+**`data_lineage_api`** searches the links whose target is the table, one search per table. It reads
 the links of every run within the retention window, including those of jobs run in another
 project, provided the service account can read that project.
 
@@ -369,10 +373,10 @@ lineage events reached the Data Lineage API; Google does not produce them on its
   not readable as soon as its job ends: on the jobs observed, from about 40 minutes to the next
   day.
 - **Cross-project writes**: the API stores a link under the project that **ran the job**, not
-  under the table's. With `search_links` and `data_lineage_streaming`, links under a project the
+  under the table's. With `data_lineage_api` and `data_lineage_streaming`, links under a project the
   service account cannot read are dropped **silently** — grant `roles/datalineage.viewer` there
   too. With `process_crawl`, they are never read.
-- With `search_links`, a service account lacking `datalineage.events.get` gets **no link at
+- With `data_lineage_api`, a service account lacking `datalineage.events.get` gets **no link at
   all**, and no warning is logged.
 - A lineage read failure is logged as a warning and the table is imported without lineage; the
   rest of the synchronization continues.
@@ -386,8 +390,8 @@ the strategy you use.
 | :--- | :--- | :--- |
 | Core metadata (entries, fields, properties) | Dataplex catalog (`entryGroups.list`, `entries.list`, `entries.get`) | `dataplex.entryGroups.list`, `dataplex.entries.list`, `dataplex.entries.get` on each scanned project |
 | Lineage — `process_crawl` | Data Lineage API (`processes.list`, `runs.list`, `lineageEvents.list`) | `datalineage.processes.list`, `datalineage.runs.list`, `datalineage.events.list` on each scanned project |
-| Lineage — `search_links` | Data Lineage API (`searchLinks`) | `datalineage.locations.searchLinks`, `datalineage.events.get` on each scanned project, and `datalineage.events.get` on every project that runs jobs writing those tables |
-| Lineage — `data_lineage_streaming` | Data Lineage API (`SearchLineageStreaming`) | As `search_links`, plus `datalineage.events.getFields` on the same projects |
+| Lineage — `data_lineage_api` | Data Lineage API (`searchLinks`) | `datalineage.locations.searchLinks`, `datalineage.events.get` on each scanned project, and `datalineage.events.get` on every project that runs jobs writing those tables |
+| Lineage — `data_lineage_streaming` | Data Lineage API (`SearchLineageStreaming`) | As `data_lineage_api`, plus `datalineage.events.getFields` on the same projects |
 
 `roles/datalineage.viewer` carries every lineage permission above.
 
@@ -402,14 +406,14 @@ your policy):
 
 ```bash
 PROJECT="<PROJECT_ID>"            # repeat for each scanned project
-JOB_PROJECT="<JOB_PROJECT_ID>"    # search_links / data_lineage_streaming: each project running jobs that write your tables
+JOB_PROJECT="<JOB_PROJECT_ID>"    # data_lineage_api / data_lineage_streaming: each project running jobs that write your tables
 SA="serviceAccount:<SERVICE_ACCOUNT_EMAIL>"
 
 # Lineage, every strategy
 gcloud projects add-iam-policy-binding "$PROJECT" --member="$SA" \
   --role="roles/datalineage.viewer"
 
-# Lineage written by jobs run in another project (search_links, data_lineage_streaming)
+# Lineage written by jobs run in another project (data_lineage_api, data_lineage_streaming)
 gcloud projects add-iam-policy-binding "$JOB_PROJECT" --member="$SA" \
   --role="roles/datalineage.viewer"
 ```
@@ -441,7 +445,7 @@ The table below lists the connection properties handled by the Google Dataplex V
 | **Filtering** | | | |
 | `inventory_filters` | *(`filters`)* | No | Which objects are cataloged (`ACCEPT` / `REJECT`), matching on `entry_group`, `project`, `dataset` and `table`. Falls back to the legacy `filters` key when absent. See [Filtering](#filtering). |
 | **Lineage** | | | |
-| `lineage.strategy` | `process_crawl` | No | Lineage strategy: `process_crawl`, `search_links` or `data_lineage_streaming`. Case-insensitive; any other value fails connection creation. See [Lineage](#lineage). |
+| `lineage.strategy` | `process_crawl` | No | Lineage strategy: `process_crawl`, `data_lineage_api` or `data_lineage_streaming`. Case-insensitive; any other value fails connection creation. See [Lineage](#lineage). |
 | **Quotas** | | | |
 | `quota.reads_per_minute` | `400` | No | Client-side cap on read calls per minute, per connection. See [API quotas](#api-quotas). |
 | `quota.max_retries` | `10` | No | Retries of a call that fails with `RESOURCE_EXHAUSTED`. |
@@ -455,8 +459,8 @@ The table below lists the connection properties handled by the Google Dataplex V
 | `location_id and project_id parameters are mandatory` | `scope.project_id` or `scope.location_id` missing or empty | Set both, under `scope` — not under `connection` |
 | No object cataloged, warning `google_dataplex_no_entry_groups_found` | `scope.location_id` is not the location of the entries, or holds a list | Set the single location of the BigQuery datasets; declare one connection per location |
 | `403` on every call, although the permissions are granted | The Dataplex API or the Data Lineage API is not enabled on the project | Enable the API |
-| Objects sync but no lineage appears, with `search_links`, and no warning | The service account lacks `datalineage.events.get` | Grant `roles/datalineage.viewer` — see [Required privileges](#required-privileges) |
-| Lineage missing for tables written by jobs run in another project | `process_crawl` never reads those projects; with the other strategies, the job project is not readable | Switch to `search_links` or `data_lineage_streaming`, and grant `roles/datalineage.viewer` on the job project |
-| Lineage missing for a table written by several jobs, with `process_crawl` | Only the last run of each process is read | Switch to `search_links` or `data_lineage_streaming` |
+| Objects sync but no lineage appears, with `data_lineage_api`, and no warning | The service account lacks `datalineage.events.get` | Grant `roles/datalineage.viewer` — see [Required privileges](#required-privileges) |
+| Lineage missing for tables written by jobs run in another project | `process_crawl` never reads those projects; with the other strategies, the job project is not readable | Switch to `data_lineage_api` or `data_lineage_streaming`, and grant `roles/datalineage.viewer` on the job project |
+| Lineage missing for a table written by several jobs, with `process_crawl` | Only the last run of each process is read | Switch to `data_lineage_api` or `data_lineage_streaming` |
 | No lineage from Cloud Storage, warning `google_cloud_lineage_unsupported_source_type` | Cloud Storage sources are not resolved by this connector | Catalog these tables with the BigQuery V2 connector |
 | No lineage on a recently enabled project | Google records nothing before the Data Lineage API is enabled on the project | Wait — a job's lineage appears up to 24 hours after it runs. Activity from before the API was enabled is never recovered |
