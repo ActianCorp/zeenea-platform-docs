@@ -12,6 +12,21 @@ search:
     * Template files for configuring each connector are available in the [Github repository](https://github.com/zeenea/connector-conf-templates/tree/main/templates).
     * For more information about installation, see [Actian Data Intelligence Scanner Setup](../scanners/scanner-setup.md).
 
+Connectors are available in two generations based on the SDK used to build them: **Public SDK** connectors and **Private SDK** connectors.
+
+!!! tip "Recommendation"
+    Public SDK connectors are the latest generation of connectors and are the recommended option.
+
+## Public SDK Connectors (Recommended)
+
+| Connector | Plugin | Scanner Minimum Version | Download Link |
+|---|---|---|---|
+| [Google Dataplex (V2)](./google-dataplex-v2/google-dataplex-v2.md) | Google Cloud V2 | 88 | [google-cloud-v2-connector-plugin-1.0.1.zip](https://plugins.zeenea.app/google-cloud-v2-connector-plugin/google-cloud-v2-connector-plugin-1.0.1.zip) |
+| [Microsoft Fabric](./ms-fabric/ms-fabric.md)<br />[Microsoft PowerBI Online (V2)](./powerbi-saas-v2/powerbi-saas-v2.md) | MS Fabric<br />PowerBI V2 | 96 | [msfabric-connector-plugin-2.3.1.zip](https://plugins.zeenea.app/msfabric-connector-plugin/msfabric-connector-plugin-2.3.1.zip) |
+| [Tableau (V2)](./tableau-v2/tableau-v2.md) | Tableau V2 | 99 | [tableau-v2-connector-plugin-1.5.0.zip](https://plugins.zeenea.app/tableau-v2-connector-plugin/tableau-v2-connector-plugin-1.5.0.zip) |
+| [Tibco Spotfire (V2)](./tibco-spotfire-v2/tibco-spotfire-v2.md) | Tibco V2 | 88 | [tibco-v2-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/tibco-v2-connector-plugin/tibco-v2-connector-plugin-1.0.0.zip) |
+
+## Private SDK Connectors (Legacy)
 
 | Connector | Plugin | Scanner Minimum Version | Download Link |
 |---|---|---|---|
@@ -31,7 +46,6 @@ search:
 | [Denodo](./denodo/denodo.md) | Denodo | 89 | [denodo-connector-plugin-1.3.7.zip](https://plugins.zeenea.app/denodo-connector-plugin/denodo-connector-plugin-1.3.7.zip) |
 | [Elasticsearch](./elasticsearch/elasticsearch.md) | Elasticsearch | 54 | [elasticsearch-connector-plugin-1.0.1.zip](https://plugins.zeenea.app/elasticsearch-connector-plugin/elasticsearch-connector-plugin-1.0.1.zip) |
 | [Google BigQuery](./google-bigquery/google-bigquery.md)<br />[Google Cloud Storage](./google-cloud-storage/google-cloud-storage.md)<br />[Google Data Catalog](./google-data-catalog/google-data-catalog.md)<br />[Google Data Lineage](./google-data-lineage/google-data-lineage.md)<br />[Google Dataplex](./google-dataplex/google-dataplex.md) | Google Cloud | 78 | [google-cloud-connector-plugin-1.8.0.zip](https://plugins.zeenea.app/google-cloud-connector-plugin/google-cloud-connector-plugin-1.8.0.zip) |
-| [Google Dataplex (V2)](./google-dataplex-v2/google-dataplex-v2.md) | Google Cloud V2 | 88 | [google-cloud-v2-connector-plugin-1.0.1.zip](https://plugins.zeenea.app/google-cloud-v2-connector-plugin/google-cloud-v2-connector-plugin-1.0.1.zip) |
 | [InfluxDB](./influxdb/influxdb.md) | InfluxDB | 54 | [influxdb-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/influxdb-connector-plugin/influxdb-connector-plugin-1.0.0.zip) |
 | [Informatica Data Integration](./informatica/informatica.md) | Informatica | 54 | [informatica-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/informatica-connector-plugin/informatica-connector-plugin-1.0.0.zip) |
 | [Local Filesystem](./local-filesystem/local-filesystem.md) | Local Filesystem | 84 | [local-file-system-connector-plugin-84.zip](https://plugins.zeenea.app/local-file-system-connector-plugin/local-file-system-connector-plugin-84.zip) |
@@ -43,7 +57,6 @@ search:
 | [MongoDB](./mongodb/mongodb.md) | MongoDB | 54 | [mongodb-connector-plugin-1.1.2.zip](https://plugins.zeenea.app/mongodb-connector-plugin/mongodb-connector-plugin-1.1.2.zip) |
 | [OpenAPI](./openapi/openapi.md) | OpenAPI | 78 | [openapi-connector-plugin-2.3.0.zip](https://plugins.zeenea.app/openapi-connector-plugin/openapi-connector-plugin-2.3.0.zip) |
 | [Palantir Foundry](./palantir/palantir.md) | Palantir | 104 | [palantir-connector-plugin-1.7.1.zip](https://plugins.zeenea.app/palantir-connector-plugin/palantir-connector-plugin-1.7.1.zip) |
-| [Microsoft Fabric](./ms-fabric/ms-fabric.md)<br />[Microsoft PowerBI Online (V2)](./powerbi-saas-v2/powerbi-saas-v2.md) | MS Fabric<br />PowerBI V2 | 96 | [msfabric-connector-plugin-2.3.1.zip](https://plugins.zeenea.app/msfabric-connector-plugin/msfabric-connector-plugin-2.3.1.zip) |
 | [Microsoft PowerBI Report Server](./powerbi-report-server/powerbi-report-server.md) | PowerBI Report | 78 | [powerbi-report-connector-plugin-84.zip](https://plugins.zeenea.app/powerbi-report-connector-plugin/powerbi-report-connector-plugin-84.zip) |
 | [Microsoft PowerBI Online ](./powerbi-saas.md) (*Deprecated*) | PowerBI | 54 | [powerbi-connector-plugin-1.16.4.zip](https://plugins.zeenea.app/powerbi-connector-plugin/powerbi-connector-plugin-1.16.4.zip) |
 | [Microsoft SSAS](./ssas/ssas.md)<br />[Microsoft SSIS](./ssis/ssis.md)<br />[Microsoft SSRS](./ssrs/ssrs.md) | SQLServer Services | 101 | [sqlserver-services-connector-plugin-1.13.0.zip](https://plugins.zeenea.app/sqlserver-services-connector-plugin/sqlserver-services-connector-plugin-1.13.0.zip) |
@@ -55,10 +68,8 @@ search:
 | [SAS Data Integration](./sas-data-integration/sas-data-integration.md)<br />[SAS Database](./sas-db/sas-db.md) | SAS | 70 | [sas-connector-plugin-1.3.0.zip](https://plugins.zeenea.app/sas-connector-plugin/sas-connector-plugin-1.3.0.zip) |
 | [Splunk](./splunk/splunk.md) | Splunk | 54 | [splunk-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/splunk-connector-plugin/splunk-connector-plugin-1.0.0.zip) |
 | [Tableau](./tableau.md) (*Deprecated*) | Tableau | 54 | [tableau-connector-plugin-4.2.2.zip](https://plugins.zeenea.app/tableau-connector-plugin/tableau-connector-plugin-4.2.2.zip) |
-| [Tableau (V2)](./tableau-v2/tableau-v2.md) | Tableau V2 | 99 | [tableau-v2-connector-plugin-1.5.0.zip](https://plugins.zeenea.app/tableau-v2-connector-plugin/tableau-v2-connector-plugin-1.5.0.zip) |
 | [Talend ETL](./talend/talend.md) | Talend | 70 | [talend-connector-plugin-1.5.3.zip](https://plugins.zeenea.app/talend-connector-plugin/talend-connector-plugin-1.5.3.zip) |
 | [Tibco Data Virtualization](./tibco-data-virtualization/tibco-data-virtualization.md)<br />[Tibco Spotfire](./tibco-spotfire.md) (*Deprecated*) | Tibco | 54 | [tibco-connector-plugin-4.0.1.zip](https://plugins.zeenea.app/tibco-connector-plugin/tibco-connector-plugin-4.0.1.zip) |
-| [Tibco Spotfire (V2)](./tibco-spotfire-v2/tibco-spotfire-v2.md) | Tibco V2 | 88 | [tibco-v2-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/tibco-v2-connector-plugin/tibco-v2-connector-plugin-1.0.0.zip) |
 | [Generic Dataset](./generic-dataset.md) (\*\*) (*Deprecated*) | Generic Dataset | 54 | [dataset-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/dataset-connector-plugin/dataset-connector-plugin-1.0.0.zip) |
 | [Actian Data Intelligence Descriptor Format Dataset](./zdf/zdf.md) (\*\*) | Generic Dataset | 103 | [zdf-connector-plugin-2.0.2.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-2.0.2.zip) |
 | [Actian Data Intelligence Descriptor Format Visualization](./zdf/zdf.md) (\*\*) | Generic Visualization | 103 | [zdf-connector-plugin-2.0.2.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-2.0.2.zip) |

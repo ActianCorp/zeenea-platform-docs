@@ -4,97 +4,99 @@ nav:
     - connectors-install-as-plugin.md
     - building-custom-connectors-with-public-sdk.md
     - externalizing-external-connectors.md
-    - Actian DataConnect: actian-dataconnect
-    - Actian Informix: actian-informix
-    - Actian Ingres: actian-ingres
-    - Actian Zen: actian-zen
-    - Agile Data Engine (Solita): agile-data-engine-solita
-    - Aliyun DataWorks MaxCompute: aliyun-dataworks-maxcompute
-    - Amazon S3: amazon-s3
-    - Atlas: atlas
-    - AWS Athena: aws-athena
-    - AWS DynamoDB: aws-dynamodb
-    - AWS Glue (Data Catalog): aws-glue-data-catalog
-    - AWS Glue (ETL): aws-glue-etl
-    - AWS Redshift: aws-redshift
-    - Azure Data Factory: azure-data-factory
-    - Azure Data Lake: azure-data-lake
-    - Azure Purview: azure-purview
-    - Azure Synapse Analytics: azure-synapse
-    - Cassandra: cassandra
-    - Couchbase: couchbase
-    - Custom Item - CSV (Deprecated): custom-items-csv.md
-    - Databricks Hive Metastore: databricks-hive-metastore
-    - Databricks Unity Catalog JDBC: databricks-unity-jdbc
-    - Databricks Unity Catalog REST: databricks-unity-rest
-    - Dataiku: dataiku
-    - DB2: db2
-    - DBT: dbt
-    - DBT Cloud: dbt-cloud
-    - Denodo: denodo
-    - Dynamics AX: dynamics-ax
-    - Dynamics 365 (Safyr): dynamics365
-    - Elasticsearch: elasticsearch
-    - Generic Dataset (Deprecated): generic-dataset.md
-    - Generic JDBC: generic-jdbc
-    - Generic Lineage (Deprecated): generic-lineage.md
-    - Google BigQuery: google-bigquery
-    - Google Cloud Storage: google-cloud-storage
-    - Google Data Catalog: google-data-catalog
-    - Google Data Lineage: google-data-lineage
-    - Google Dataplex: google-dataplex
-    - Google Dataplex (V2): google-dataplex-v2
-    - Greenplum: greenplum
-    - HDFS: hdfs
-    - Hive: hive
-    - Impala: impala
-    - InfluxDB: influxdb
-    - Informatica Data Integration: informatica
-    - Kafka: kafka
-    - Local File System: local-filesystem
-    - Looker: looker
-    - MariaDB: mariadb
-    - Matillion: matillion
-    - Matillion DPC: matillion-dpc
-    - Microsoft Fabric: ms-fabric
-    - MicroStrategy: microstrategy
-    - MongoDB: mongodb
-    - MySQL: mysql
-    - Netezza: netezza
-    - OpenAPI: openapi
-    - Oracle: oracle
-    - Oracle E-Business Suite (Safyr): oracle-ebusiness-suite
-    - Oracle JD Edwards (Safyr): oracle-jd-edwards
-    - Oracle PeopleSoft (Safyr): oracle-peoplesoft
-    - Oracle Siebel (Safyr): oracle-siebel
-    - Palantir Foundry: palantir
-    - PostgreSQL: postgresql
-    - Power BI Report Server: powerbi-report-server
-    - Power BI Online (Deprecated): powerbi-saas.md
-    - Power BI Online (V2): powerbi-saas-v2
-    - Qlik Cloud: qlik-cloud
-    - Qlik Sense: qlik-sense
-    - Salesforce: salesforce2
-    - Salesforce (Safyr): salesforce
-    - SAP Analytics Cloud: sap-analytics-cloud
-    - SAP BO: sap-bo
-    - SAP BW (Safyr): sap-bw-safyr
-    - SAP BW (Bluetelligence): sap-bw-bluetelligence
-    - SAP (Safyr): sap-safyr
-    - SAS Data Integration: sas-data-integration
-    - SAS Database: sas-db
-    - Snowflake: snowflake
-    - Splunk: splunk
-    - SQL Server: sqlserver
-    - SSAS: ssas
-    - SSIS: ssis
-    - SSRS: ssrs
-    - Sybase IQ: sybase-iq
-    - Tableau (Deprecated): tableau.md
-    - Tableau (V2): tableau-v2
-    - Talend: talend
-    - Teradata: teradata
-    - Tibco Data Virtualization: tibco-data-virtualization
-    - Tibco Spotfire (Deprecated): tibco-spotfire.md
-    - Tibco Spotfire (V2): tibco-spotfire-v2
-    - Actian Data Intelligence Descriptor Format (ZDF): zdf
+    - Public SDK Connectors (Recommended):
+        - Google Dataplex (V2): google-dataplex-v2
+        - Microsoft Fabric: ms-fabric
+        - Power BI Online (V2): powerbi-saas-v2
+        - Tableau (V2): tableau-v2
+        - Tibco Spotfire (V2): tibco-spotfire-v2
+    - Private SDK Connectors (Legacy):
+        - Actian DataConnect: actian-dataconnect
+        - Actian Informix: actian-informix
+        - Actian Ingres: actian-ingres
+        - Actian Zen: actian-zen
+        - Agile Data Engine (Solita): agile-data-engine-solita
+        - Aliyun DataWorks MaxCompute: aliyun-dataworks-maxcompute
+        - Amazon S3: amazon-s3
+        - Atlas: atlas
+        - AWS Athena: aws-athena
+        - AWS DynamoDB: aws-dynamodb
+        - AWS Glue (Data Catalog): aws-glue-data-catalog
+        - AWS Glue (ETL): aws-glue-etl
+        - AWS Redshift: aws-redshift
+        - Azure Data Factory: azure-data-factory
+        - Azure Data Lake: azure-data-lake
+        - Azure Purview: azure-purview
+        - Azure Synapse Analytics: azure-synapse
+        - Cassandra: cassandra
+        - Couchbase: couchbase
+        - Custom Item - CSV (Deprecated): custom-items-csv.md
+        - Databricks Hive Metastore: databricks-hive-metastore
+        - Databricks Unity Catalog JDBC: databricks-unity-jdbc
+        - Databricks Unity Catalog REST: databricks-unity-rest
+        - Dataiku: dataiku
+        - DB2: db2
+        - DBT: dbt
+        - DBT Cloud: dbt-cloud
+        - Denodo: denodo
+        - Dynamics AX: dynamics-ax
+        - Dynamics 365 (Safyr): dynamics365
+        - Elasticsearch: elasticsearch
+        - Generic Dataset (Deprecated): generic-dataset.md
+        - Generic JDBC: generic-jdbc
+        - Generic Lineage (Deprecated): generic-lineage.md
+        - Google BigQuery: google-bigquery
+        - Google Cloud Storage: google-cloud-storage
+        - Google Data Catalog: google-data-catalog
+        - Google Data Lineage: google-data-lineage
+        - Google Dataplex: google-dataplex
+        - Greenplum: greenplum
+        - HDFS: hdfs
+        - Hive: hive
+        - Impala: impala
+        - InfluxDB: influxdb
+        - Informatica Data Integration: informatica
+        - Kafka: kafka
+        - Local File System: local-filesystem
+        - Looker: looker
+        - MariaDB: mariadb
+        - Matillion: matillion
+        - Matillion DPC: matillion-dpc
+        - MicroStrategy: microstrategy
+        - MongoDB: mongodb
+        - MySQL: mysql
+        - Netezza: netezza
+        - OpenAPI: openapi
+        - Oracle: oracle
+        - Oracle E-Business Suite (Safyr): oracle-ebusiness-suite
+        - Oracle JD Edwards (Safyr): oracle-jd-edwards
+        - Oracle PeopleSoft (Safyr): oracle-peoplesoft
+        - Oracle Siebel (Safyr): oracle-siebel
+        - Palantir Foundry: palantir
+        - PostgreSQL: postgresql
+        - Power BI Report Server: powerbi-report-server
+        - Power BI Online (Deprecated): powerbi-saas.md
+        - Qlik Cloud: qlik-cloud
+        - Qlik Sense: qlik-sense
+        - Salesforce: salesforce2
+        - Salesforce (Safyr): salesforce
+        - SAP Analytics Cloud: sap-analytics-cloud
+        - SAP BO: sap-bo
+        - SAP BW (Safyr): sap-bw-safyr
+        - SAP BW (Bluetelligence): sap-bw-bluetelligence
+        - SAP (Safyr): sap-safyr
+        - SAS Data Integration: sas-data-integration
+        - SAS Database: sas-db
+        - Snowflake: snowflake
+        - Splunk: splunk
+        - SQL Server: sqlserver
+        - SSAS: ssas
+        - SSIS: ssis
+        - SSRS: ssrs
+        - Sybase IQ: sybase-iq
+        - Tableau (Deprecated): tableau.md
+        - Talend: talend
+        - Teradata: teradata
+        - Tibco Data Virtualization: tibco-data-virtualization
+        - Tibco Spotfire (Deprecated): tibco-spotfire.md
+        - Actian Data Intelligence Descriptor Format (ZDF): zdf
