@@ -15,14 +15,14 @@ read from the Google Cloud Data Lineage API, across one or several Google Cloud 
 | Filtering (inventory) | :material-check-circle:{ .green } Supported |
 | **Objects & metadata** | |
 | BigQuery table entries (tables, external tables, views) and their fields | :material-check-circle:{ .green } Supported |
-| Other Dataplex entries (BigQuery datasets, Cloud Storage, custom entry types…) | :material-close-circle:{ .red } Not supported — skipped |
+| Other Dataplex entries (Cloud Storage, custom entry types…), and the entry of the BigQuery dataset itself — its tables are cataloged | :material-close-circle:{ .red } Not supported — skipped |
 | Technical properties (e.g. table type) | :material-check-circle:{ .green } Supported |
 | Primary & foreign keys | :material-close-circle:{ .red } Not supported |
 | Nested & repeated columns | :material-close-circle:{ .red } Not supported — imported as a single field |
 | **Lineage** | |
 | Table transformation & copy jobs | :material-check-circle:{ .green } Supported — table-to-table, and field-to-field with `data_lineage_streaming`¹ |
 | Views | :material-check-circle:{ .green } Table-to-table, only from the Data Lineage API² |
-| Jobs run in another project | :material-check-circle:{ .green } Supported with `data_lineage_api` and `data_lineage_streaming` — not with the default `process_crawl` |
+| Jobs run in another project | :material-check-circle:{ .green } Supported with `data_lineage_api` and `data_lineage_streaming` — not with `process_crawl` |
 | Load jobs from Cloud Storage | :material-close-circle:{ .red } Not supported — Cloud Storage sources are skipped |
 | **Classification & governance** | |
 | Dataplex aspects (other than schema and table type), BigQuery labels | :material-close-circle:{ .red } Not supported |
@@ -203,8 +203,10 @@ fails. Reading a single entry at extraction is not counted.
 
 The connector catalogs only the Dataplex entries that describe a **BigQuery table**, whatever
 their entry group — the `@bigquery` system group as well as custom groups. Every other entry —
-BigQuery datasets, Cloud Storage objects, custom entry types — and the default entry Dataplex
-creates for each group (`{entryGroupId}_entry`) are skipped.
+Cloud Storage objects, custom entry types — and the default entry Dataplex creates for each group
+(`{entryGroupId}_entry`) are skipped. Dataplex also keeps one entry for each BigQuery dataset,
+describing the dataset as a container: that entry is skipped, and the tables inside it are
+cataloged.
 
 | Dataplex object | Imported into the platform as |
 | :--- | :--- |
@@ -284,43 +286,30 @@ selected with `lineage.strategy`:
 
 | Strategy | Level | When to use | How it reads | Jobs run in another project |
 | :--- | :--- | :--- | :--- | :--- |
-| **`process_crawl`** *(default)* | Table-to-table | Only to keep reading lineage the way earlier connector versions did. It reads less than `data_lineage_api` (last run of each process, table's own project only), so it can miss links, and it slows down as the number of lineage processes grows | For each table: every lineage process of the table's project, the **last run** of each, and that run's events | Not read |
-| **`data_lineage_api`** | Table-to-table | Table-level lineage on projects with many lineage processes, or written by jobs run in another project | One `searchLinks` search per table | Read, with permission on that project |
+| **`data_lineage_api`** *(default)* | Table-to-table | Table-level lineage, whatever the number of lineage processes, including lineage written by jobs run in another project | One `searchLinks` search per table | Read, with permission on that project |
 | **`data_lineage_streaming`** | Table-to-table and **field-to-field** | When you need field-to-field lineage; one call per table, like `data_lineage_api` | One `SearchLineageStreaming` call per table | Read, with permission on that project |
+| **`process_crawl`** | Table-to-table | Only to keep reading lineage the way earlier connector versions did. It reads less than `data_lineage_api` (last run of each process, table's own project only), so it can miss links, and it slows down as the number of lineage processes grows | For each table: every lineage process of the table's project, the **last run** of each, and that run's events | Not read |
 
 The value is case-insensitive. Any other value fails the connection creation with
 `Invalid lineage.strategy value: '…'`.
 
-!!! note "Renamed strategy"
-    In version 2.1.0, `data_lineage_api` was named `search_links`. That value is no longer
-    accepted: replace it with `data_lineage_api` before upgrading.
+!!! note "Changes since version 2.1.0"
+    - `search_links` is renamed `data_lineage_api`. `search_links` is no longer accepted:
+      replace it with `data_lineage_api` before upgrading.
+    - The default is now `data_lineage_api` instead of `process_crawl`. A connection without
+      `lineage.strategy` switches strategy on upgrade: set `process_crawl` to keep the previous
+      behavior.
 
 Every strategy reads lineage at the location of the entry — falling back to
 `scope.location_id` when the entry has none — and drops a link whose source is the table itself.
 
 #### Table transformation & copy jobs
 
-> **Config:** `lineage.strategy` · **Default:** `process_crawl` ·
+> **Config:** `lineage.strategy` · **Default:** `data_lineage_api` ·
 > :material-lock:{ .amber } [Required privileges](#required-privileges)
 
 Source tables → **operation** → output table, for the jobs that write into a table, copy jobs
 included.
-
-**`process_crawl`** reads the whole lineage of the table's project — every process, then the last
-run and the events of each — and keeps the links whose target is the table. The scanner extracts
-tables one at a time, so this read is **repeated for every table**: the number of API calls grows
-with the number of tables times the number of lineage processes of their project.
-
-- Only the **last run** of each process is read: lineage recorded only by an earlier run is
-  missing.
-- Processes are listed only in the table's own project: lineage written by a job that ran in
-  another project is **missing**, whatever the permissions granted.
-- The read is best-effort: a process whose runs or events cannot be read is skipped, with one
-  warning per read; the table then gets the lineage read so far.
-
-!!! tip
-    On a project with many lineage processes, prefer `data_lineage_api`: one search per table,
-    whatever the number of processes.
 
 **`data_lineage_api`** searches the links whose target is the table, one search per table. It reads
 the links of every run within the retention window, including those of jobs run in another
@@ -343,6 +332,18 @@ With `data_lineage_streaming`:
 - The API returns column names in lowercase; output columns are matched to the table schema
   ignoring case, and a column absent from the schema is ignored.
 - Column links are declared only when the table has at least one source table.
+
+**`process_crawl`** reads the whole lineage of the table's project — every process, then the last
+run and the events of each — and keeps the links whose target is the table. The scanner extracts
+tables one at a time, so this read is **repeated for every table**: the number of API calls grows
+with the number of tables times the number of lineage processes of their project.
+
+- Only the **last run** of each process is read: lineage recorded only by an earlier run is
+  missing.
+- Processes are listed only in the table's own project: lineage written by a job that ran in
+  another project is **missing**, whatever the permissions granted.
+- The read is best-effort: a process whose runs or events cannot be read is skipped, with one
+  warning per read; the table then gets the lineage read so far.
 
 #### Views
 
@@ -445,7 +446,7 @@ The table below lists the connection properties handled by the Google Dataplex V
 | **Filtering** | | | |
 | `inventory_filters` | *(`filters`)* | No | Which objects are cataloged (`ACCEPT` / `REJECT`), matching on `entry_group`, `project`, `dataset` and `table`. Falls back to the legacy `filters` key when absent. See [Filtering](#filtering). |
 | **Lineage** | | | |
-| `lineage.strategy` | `process_crawl` | No | Lineage strategy: `process_crawl`, `data_lineage_api` or `data_lineage_streaming`. Case-insensitive; any other value fails connection creation. See [Lineage](#lineage). |
+| `lineage.strategy` | `data_lineage_api` | No | Lineage strategy: `data_lineage_api`, `data_lineage_streaming` or `process_crawl`. Case-insensitive; any other value fails connection creation. See [Lineage](#lineage). |
 | **Quotas** | | | |
 | `quota.reads_per_minute` | `400` | No | Client-side cap on read calls per minute, per connection. See [API quotas](#api-quotas). |
 | `quota.max_retries` | `10` | No | Retries of a call that fails with `RESOURCE_EXHAUSTED`. |
