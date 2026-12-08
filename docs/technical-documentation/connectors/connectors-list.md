@@ -23,6 +23,7 @@ Connectors are available in two generations based on the SDK used to build them:
 |---|---|---|---|
 | [Google Dataplex (V2)](./google-dataplex-v2/google-dataplex-v2.md) | Google Cloud V2 | 88 | [google-cloud-v2-connector-plugin-1.0.1.zip](https://plugins.zeenea.app/google-cloud-v2-connector-plugin/google-cloud-v2-connector-plugin-1.0.1.zip) |
 | [Microsoft Fabric](./ms-fabric/ms-fabric.md)<br />[Microsoft PowerBI Online (V2)](./powerbi-saas-v2/powerbi-saas-v2.md) | MS Fabric<br />PowerBI V2 | 96 | [msfabric-connector-plugin-2.3.1.zip](https://plugins.zeenea.app/msfabric-connector-plugin/msfabric-connector-plugin-2.3.1.zip) |
+| [Snowflake (V2)](./snowflake-v2/snowflake-v2.md) | Snowflake | 104 | [snowflake-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/snowflake-connector-plugin/snowflake-connector-plugin-1.0.0.zip) |
 | [Tableau (V2)](./tableau-v2/tableau-v2.md) | Tableau V2 | 99 | [tableau-v2-connector-plugin-1.5.0.zip](https://plugins.zeenea.app/tableau-v2-connector-plugin/tableau-v2-connector-plugin-1.5.0.zip) |
 | [Tibco Spotfire (V2)](./tibco-spotfire-v2/tibco-spotfire-v2.md) | Tibco V2 | 88 | [tibco-v2-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/tibco-v2-connector-plugin/tibco-v2-connector-plugin-1.0.0.zip) |
 

@@ -8,6 +8,7 @@ nav:
         - Google Dataplex (V2): google-dataplex-v2
         - Microsoft Fabric: ms-fabric
         - Power BI Online (V2): powerbi-saas-v2
+        - Snowflake (V2): snowflake-v2
         - Tableau (V2): tableau-v2
         - Tibco Spotfire (V2): tibco-spotfire-v2
     - Private SDK Connectors (Legacy):
