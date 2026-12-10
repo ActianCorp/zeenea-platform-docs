@@ -1,6 +1,6 @@
-# BigQuery V2 Connector Guide
+# BigQuery (V2) Connector Guide
 
-The BigQuery connector V2 catalogs your Google BigQuery metadata —
+The BigQuery (V2) connector, based on the Public Connector SDK, catalogs your Google BigQuery metadata —
 tables, external tables, table fields, views, materialized views and more —
 and enriches it with lineage across one or several Google Cloud projects.
 
@@ -424,7 +424,7 @@ gcloud projects add-iam-policy-binding "$BILLING_PROJECT" --member="$SA" \
 
 ## Configuration reference
 
-The table below lists the connection properties handled by the BigQuery V2 connector.
+The table below lists the connection properties handled by the BigQuery connector.
 
 !!! note
     A template of the configuration file is available in [this repository](https://github.com/zeenea/connector-conf-templates/tree/main/templates).
