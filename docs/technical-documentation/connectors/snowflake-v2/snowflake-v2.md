@@ -1,72 +1,59 @@
 # Snowflake (V2) Connector Guide
 
-The Snowflake (V2) connector, based on the Public Connector SDK, catalogs your Snowflake metadata —
-tables, dynamic tables, table fields, views and more — and enriches it with lineage, data classification and
-tags, across one or several Snowflake accounts.
+The Snowflake (V2) connector, based on the Public Connector SDK, catalogs your Snowflake metadata, including tables, dynamic tables, table fields, views, and more, across one or more Snowflake accounts. It also enriches this metadata with lineage, data classification, and tags.
 
-## Capability overview
+## Capability Overview
 
 | Capability | Support |
 | :--- | :--- |
-| **Connection & operations** | |
-| Authentication (key pair & Programmatic Access Token) | :material-check-circle:{ .green } Supported |
+| **Connection and Operations** | |
+| Authentication (key pair and Programmatic Access Token) | :material-check-circle:{ .green } Supported |
 | Multi-account | :material-check-circle:{ .green } Supported |
 | Filtering (inventory, sampling, profiling) | :material-check-circle:{ .green } Supported |
 | Extraction caching (fewer queries, faster refresh) | :material-check-circle:{ .green } Supported |
-| **Objects & metadata** | |
+| **Objects and Metadata** | |
 | Tables, dynamic tables, table fields, views | :material-check-circle:{ .green } Supported |
-| Table primary & foreign keys | :material-check-circle:{ .green } Supported |
+| Table primary and foreign keys | :material-check-circle:{ .green } Supported |
 | Streams, tasks | :material-close-circle:{ .red } Not supported |
 | AI / ML models | :material-close-circle:{ .red } Not supported |
-| Stored procedures & user-defined functions (UDFs) | :material-close-circle:{ .red } Not supported |
+| Stored procedures and user-defined functions (UDFs) | :material-close-circle:{ .red } Not supported |
 | **Lineage** | |
-| Views | :material-check-circle:{ .green } Supported — field-to-field¹ |
-| Dynamic table definitions | :material-check-circle:{ .green } Supported — field-to-field¹ |
-| Snowpipes | :material-check-circle:{ .green } Supported — file-to-table |
-| Query-history operations | :material-check-circle:{ .green } Supported — table-to-table |
-| **Classification & governance** | |
-| Data classification (privacy & semantic categories) | :material-check-circle:{ .green } Supported |
+| Views | :material-check-circle:{ .green } Supported (field-to-field¹) |
+| Dynamic table definitions | :material-check-circle:{ .green } Supported (field-to-field¹) |
+| Snowpipes | :material-check-circle:{ .green } Supported (file-to-table) |
+| Query-history operations | :material-check-circle:{ .green } Supported (table-to-table) |
+| **Classification and Governance** | |
+| Data classification (privacy and semantic categories) | :material-check-circle:{ .green } Supported |
 | User-defined tags | :material-check-circle:{ .green } Read-only (no write-back) |
-| Masking & row-access policies | :material-close-circle:{ .red } Not supported |
+| Masking and row-access policies | :material-close-circle:{ .red } Not supported |
 | **Data** | |
 | Data sampling | :material-check-circle:{ .green } Supported |
 | Data profiling | :material-check-circle:{ .green } Supported |
-| Data quality (Snowflake Data Metric Functions) | :material-check-circle:{ .green } Supported |
+| Data quality (Snowflake Data Metric Functions) | :material-check-circle:{ .green } Supported (**_Preview_**) |
 
-<small>¹ For views and dynamic table definitions, the mapping is resolved down to the
-**field-to-field** level from the object's SQL definition, and falls back to table-to-table level when the
-statement cannot be fully parsed.</small>
+<small>¹ For views and dynamic table definitions, lineage mapping is resolved at the **field-to-field** level using the object's SQL definition. If the statement cannot be fully parsed, the mapping falls back to the **table-to-table** level.</small>
 
-## Prerequisites & connection
+## Prerequisites and Connection
 
 ### Prerequisites
 
 Before creating the connection, make sure you have:
 
 - A network route open between the scanner and Snowflake (**port 443**, outbound).
-- A dedicated Snowflake **service role**. The privileges to grant it **depend on which
-  capabilities you enable** (lineage, data classification, tags, profiling…): core metadata
-  needs only read access, while some features require additional grants. See
-  [Required privileges](#required-privileges) to grant only what you need.
-- Credentials for the Snowflake service user: a **key pair**, or a **Programmatic Access
-  Token** — in which case the user must be covered by a network policy allowing the scanner
-  outbound IP addresses. See [Connecting to Snowflake](#connecting-to-snowflake).
+- A dedicated Snowflake **service role**. The privileges required for this role depend on the capabilities you enable, such as lineage, data classification, tags, and profiling. Core metadata requires only read access, while some capabilities require additional privileges. See [Required Privileges](#required-privileges) to grant only the permissions you need.
+- Credentials for the Snowflake service user: a **key pair** or a **Programmatic Access Token (PAT)**. When using a PAT, the user must be covered by a network policy that allows the scanner's outbound IP addresses. See [Connecting to Snowflake](#connecting-to-snowflake).
 
-### Supported versions
+### Supported Versions
 
-- **Snowflake** — cloud service (all current editions).
-- **Scanner** — each plugin release requires a minimum scanner version. See the plugin's
-  entry in [Zeenea Connector Downloads](../connectors-list.md) for the exact version.
+- **Snowflake**: Cloud service (all current editions).
+- **Scanner**: Each plugin release requires a minimum scanner version. For more information about the required version, see [Connector Downloads](../connectors-list.md).
 
-### Installing the plugin
+### Installing the Plugin
 
-The Snowflake connector ships as a plugin. Download it from
-[Zeenea Connector Downloads](../connectors-list.md) and follow
-[Installing and Configuring Connectors as a Plugin](../connectors-install-as-plugin.md).
+The Snowflake connector is distributed as a plugin. Download it from [Connector Downloads](../connectors-list.md) and follow the instructions in [Installing and Configuring Connectors as a Plugin](../connectors-install-as-plugin.md).
 
-!!! warning "Java 17 and later"
-    The Snowflake JDBC driver relies on an internal Java API. On Java 17+, add this
-    option to the scanner command line (or to `conf/application.ini` on Linux):
+!!! warning "Java 17 and Later"
+    The Snowflake JDBC driver relies on an internal Java API. When using Java 17 or later, add the following option to the scanner command line (or to `conf/application.ini` on Linux):
 
     ```
     -J--add-opens=java.base/java.nio=ALL-UNNAMED
@@ -74,31 +61,25 @@ The Snowflake connector ships as a plugin. Download it from
 
 ### Connecting to Snowflake
 
-The connection is declared in a configuration file in the scanner's `/connections` folder.
-The JDBC URL **must** include the `db` parameter (the connector rejects a URL without it).
-A `role` and a `warehouse` are needed to run queries; you can omit them from the URL if the
-user has defaults defined in Snowflake.
+The connection is declared in a configuration file in the scanner's `/connections` folder. 
+
+The JDBC URL **must** include the `db` parameter. The connector rejects a URL that does not include this parameter. 
+
+A `role` and a `warehouse` are required to run queries. You can omit them from the URL if default values are defined for the user in Snowflake.
 
 Snowflake does not allow password authentication for service users (`TYPE = SERVICE`).
+
 Two authentication methods are supported:
 
-- **Key pair (recommended)** — register the public key on the Snowflake user, then set
-  `connection.private_key_path` to the PKCS#8 private key file, and `connection.passphrase`
-  if the key is encrypted. Nothing expires, nothing to rotate.
-- **Programmatic Access Token (PAT)** — generate a token on the Snowflake user and set it as
-  `connection.password`. The service user must be covered by a network policy allowing the
-  scanner outbound IP addresses, and the token expires, so rotation must
-  be planned.
+- **Key pair authentication (recommended)**: Register the public key on the Snowflake user, then set `connection.private_key_path` to the PKCS#8 private key file and `connection.passphrase` if the key is encrypted. Nothing expires, nothing to rotate.
+- **Programmatic Access Token (PAT)**: Generate a token on the Snowflake user and set it as `connection.password`. The service user must be covered by a network policy that allows the scanner's outbound IP addresses. PATs expire, so token rotation must be planned.
 
-!!! tip "Credentials & secrets"
-    Credentials — for a single account (`connection.*`) or per account
-    (`<org>-<account>.*`) — can be resolved from the scanner's **Secret Manager**
-    instead of being stored in clear text in the configuration file. This is a scanner
-    capability and applies to both single- and multi-account connections.
+!!! tip "Credentials and Secrets"
+    Credentials for a single account (`connection.*`) or per account (`<org>-<account>.*`) can be resolved from the scanner's **Secret Manager** instead of being stored in clear text in the configuration file. This is a scanner capability and supports both single-account and multi-account connections.
 
-#### Single account
+#### Single Account
 
-=== "Key pair (recommended)"
+=== "Key Pair (Recommended)"
 
     ```hocon
     connector_id = "snowflake-v2"
@@ -117,20 +98,15 @@ Two authentication methods are supported:
     connection.password = "<PAT>"
     ```
 
-#### Multiple accounts
+#### Multiple Accounts
 
-The connector can inventory several Snowflake accounts. By default it **auto-discovers**
-every account in the organization (requires access to `SNOWFLAKE.ORGANIZATION_USAGE.ACCOUNTS`).
-To restrict the scope, list the accounts explicitly:
+The connector can inventory multiple Snowflake accounts. By default, it **auto-discovers** every account in the organization (requires access to `SNOWFLAKE.ORGANIZATION_USAGE.ACCOUNTS`). To restrict the scope, list the accounts explicitly:
 
 ```hocon
 multi_account.list = ["<org>-<account1>", "<org>-<account2>"]
 ```
 
-**Credentials are per account.** A key pair is registered on a user of a given account, and a
-PAT is only valid on the account that issued it, so the same credentials cannot be shared
-across accounts — each one needs its own. Declare them by prefixing any connection parameter
-with the account identifier:
+**Credentials are per account.** A key pair is registered on a user within a specific account, and a PAT is valid only for the account that issued it. Credentials cannot be shared across accounts, so each account requires its own credentials. Declare them by prefixing any connection parameter with the account identifier:
 
 - `"<org>-<account>.url"`
 - `"<org>-<account>.username"`
@@ -138,19 +114,15 @@ with the account identifier:
 - `"<org>-<account>.passphrase"`
 - `"<org>-<account>.password"`
 
-If a parameter is not set for a given account, the connector falls back to the `connection.*`
-value — which is how the account declared in `connection.url` gets its credentials. Every
-other account must carry its own.
+If a parameter is not defined for a specific account, the connector falls back to the corresponding `connection.*` value. This is how the account specified in `connection.url` gets its credentials. All other accounts must have their own credentials.
 
 !!! note
-    A `connection.url` at the connection level is **always required**: it initializes the
-    primary connection used to list the accounts, even when every account defines its own URL.
+    A `connection.url` value at the connection level is **always required**. It initializes the primary connection used to list the accounts, even when each account defines its own URL.
 
-!!! note "PAT constraints apply per account"
-    Each account has its own token to rotate before expiry, and each service user must be
-    covered by a network policy on its own account allowing the scanner outbound IP addresses.
+!!! note "PAT Constraints Apply per Account"
+    Each account has its own PAT that must be rotated before it expires, and each service user must be covered by a network policy in its own account that allows the scanner's outbound IP addresses.
 
-=== "Key pair (per account)"
+=== "Key Pair (per Account)"
 
     ```hocon
     connector_id = "snowflake-v2"
@@ -169,7 +141,7 @@ other account must carry its own.
     <org>-<account2>.passphrase       = "<PASSPHRASE_2>"
     ```
 
-=== "Programmatic Access Token (per account)"
+=== "Programmatic Access Token (per Account)"
 
     ```hocon
     connector_id = "snowflake-v2"
@@ -187,211 +159,195 @@ other account must carry its own.
     ```
 
 !!! note
-    Account identifiers must use the `<organization>-<account>` format. Classic
-    single-part identifiers are ignored (with a warning).
+    Account identifiers must use the `<organization>-<account>` format. Classic single-part identifiers are ignored with a warning.
 
-## Detailed capabilities & configuration
+## Detailed Capabilities and Configuration
 
-For the full list of properties and defaults, see the [Configuration reference](#configuration-reference).
+For the full list of properties and defaults, see the [Configuration Reference](#configuration-reference).
 
 !!! note
-    Features marked :material-cash:{ .amber } run queries that use **Snowflake warehouse
-    compute** (data scans or `ACCOUNT_USAGE` reads). The actual cost depends on warehouse
-    size, data volume, and extraction frequency — size and schedule these accordingly.
+    Features marked :material-cash-multiple:{ .amber } run queries that use **Snowflake warehouse compute** (for example, data scans or `ACCOUNT_USAGE` reads). The actual cost depends on warehouse size, data volume, and extraction frequency. Size warehouses and schedule extractions accordingly.
 
-### Connection & operations
+### Connection and Operations
 
 #### Authentication
 
-Key pair and Programmatic Access Token authentication are configured when declaring the
-connection — see [Connecting to Snowflake](#connecting-to-snowflake).
+Key pair and Programmatic Access Token authentication are configured when declaring the connection. For more information, see [Connecting to Snowflake](#connecting-to-snowflake).
 
-#### Multi-account
+#### Multi-Account
 
 > **Config:** `multi_account.list`
 
-Each Snowflake account is cataloged as a **separate data source**, and every object is
-attributed to its account. Accounts are either **auto-discovered** from the organization
-or listed explicitly — see [Multiple accounts](#multiple-accounts).
+Each Snowflake account is cataloged as a **separate data source**, and every object is attributed to its account. Accounts are either **auto-discovered** from the organization or listed explicitly. For more information, see [Multiple Accounts](#multiple-accounts).
 
 #### Filtering
 
 > **Config:** `inventory_filters`, `sampling_filters`, `profiling_filters`
 
-Filters restrict each stage to the objects you care about, following the
-[Universal filters](../../scanners/universal-filters.md) syntax:
+Filters restrict each stage to the objects you want to process, following the [Universal Filters](../../scanners/universal-filters.md) syntax:
 
-- **`inventory_filters`** — which objects are cataloged.
-- **`sampling_filters`** — which objects data sampling runs on.
-- **`profiling_filters`** — which objects data profiling runs on.
+- **`inventory_filters`**: Which objects are cataloged.
+- **`sampling_filters`**: Which objects data sampling runs on.
+- **`profiling_filters`**: Which objects data profiling runs on.
 
 Rules match Snowflake objects on `account`, `catalog` (Snowflake database), `schema`, and `table`.
 
-#### Extraction caching
+#### Extraction Caching
 
 > **Config:** `cache.*` · **Default:** off
 
-Reduces the number of queries sent to Snowflake during extraction: instead of querying
-each table individually, the connector runs a few per-database queries and reuses the
-result for the cache validity period. This speeds up refreshes and lowers warehouse load,
-especially for databases with many tables.
+Reduces the number of queries sent to Snowflake during extraction. Instead of querying each table individually, the connector runs a few per-database queries and reuses the results for the cache validity period. This speeds up refreshes and reduces warehouse load, especially for databases with many tables.
 
-### Objects & metadata
+### Objects and Metadata
 
 The connector maps Snowflake objects to catalog objects as follows:
 
-| Snowflake object | Imported into the platform as |
+| Snowflake Object | Imported into the Platform as |
 | :--- | :--- |
 | Table, dynamic table, view | **Dataset** |
 | Table column | **Field** |
-| View / dynamic-table definition, Snowpipe, query-history operation | **Data process** (see [Lineage](#lineage)) |
+| View, dynamic-table definition, Snowpipe, query-history operation | **Data process** (see [Lineage](#lineage)) |
 | User-defined tags | Properties on the dataset (table, view, dynamic table) and its fields |
-| Privacy & Semantic categories (data classification) | Field properties |
+| Privacy and Semantic categories (data classification) | Field properties |
 
-**Dataset** — a table, a dynamic table, or a view:
+**Dataset** — A table, dynamic table, or view:
 
-- **Name & description** — from the source comment
-- **Location** — account, catalog (database), schema, and table name
-- **Type** — the Snowflake table type (e.g. `BASE TABLE`, `VIEW`), and whether it is a dynamic table
-- **Primary key** — which of its fields form the primary key
-- **Foreign keys** — links from its fields to fields in other datasets
-- **User-defined tags** — when enabled
+- **Name and description** — From the source comment.
+- **Location** — Account, catalog (database), schema, and table name.
+- **Type** — The Snowflake table type (for example, `BASE TABLE` or `VIEW`) and whether it is a dynamic table.
+- **Primary key** — Which of its fields form the primary key.
+- **Foreign keys** — Links from its fields to fields in other datasets.
+- **User-defined tags** — When enabled.
 
-**Field** — a table column:
+**Field** — A table column:
 
-- **Name & description** — from the source comment
-- **Type** — mapped data type and native Snowflake type
-- **Position** — the column index
-- **Classification** — *Privacy Category* and *Semantic Category*, when data classification is enabled
-- **User-defined tags** — when enabled
+- **Name and description** — From the source comment.
+- **Type** — Mapped data type and native Snowflake type.
+- **Position** — The column index.
+- **Classification** — *Privacy Category* and *Semantic Category*, when data classification is enabled.
+- **User-defined tags** — When enabled.
 
-#### Identification keys
+#### Identification Keys
 
-Each catalog object carries an **identification key**, built by the connector.
-See [Identification keys](../../../features-applications/studio/stewardship/identification-keys.md).
+Each catalog object carries an **identification key** generated by the connector. For more information, see [Identification Keys](../../../features-applications/studio/stewardship/identification-keys.md).
 
-| Object | Identification key | Components |
+| Object | Identification Key | Components |
 | :--- | :--- | :--- |
-| Dataset | `catalog/schema/table` | **catalog**: Snowflake database · **schema**: schema · **table**: table, view, or dynamic table name |
+| Dataset | `catalog/schema/table` | **catalog**: Snowflake database <br/>**schema**: schema <br/>**table**: table, view, or dynamic table name |
 | Field | `catalog/schema/table/field_key` | …plus **field_key**: column name |
-| Data process (query-history lineage) | `type/hash` | **type**: operation type · **hash**: hash of the access-history entry |
-| Data process (Snowpipe lineage) | `catalog/schema/pipe` | **catalog**: Snowflake database · **schema**: schema · **pipe**: Snowpipe name |
+| Data process (query-history lineage) | `type/hash` | **type**: operation type <br/>**hash**: hash of the access-history entry |
+| Data process (Snowpipe lineage) | `catalog/schema/pipe` | **catalog**: Snowflake database <br/>**schema**: schema <br/>**pipe**: Snowpipe name |
 
 ### Lineage
 
-Lineage is materialized as **Data processes** that link input and output assets
-(*input → Data process → output*). Each lineage feature produces a specific kind of data process.
+Lineage is materialized as **Data processes** that link input and output assets (*input → Data process → output*). Each lineage feature produces a specific type of data process.
 
 #### Views
 
 > **Config:** `lineage.view.enabled` · **Default:** on
 
 Source tables → **view** → the view.
-The mapping is resolved down to the **field-to-field** level from the object's SQL definition (it falls back to dataset level when the statement cannot be fully parsed).
 
-#### Dynamic table definitions
+The lineage mapping is resolved at the **field-to-field** level from the object's SQL definition. If the SQL statement cannot be fully parsed, lineage falls back to the dataset level.
+
+#### Dynamic Table Definitions
 
 > **Config:** `lineage.dynamic_table.enabled` · **Default:** on
 
 Source tables → **dynamic table definition** → the dynamic table.
-The mapping is resolved down to the **field-to-field** level from the object's SQL definition (it falls back to dataset level when the statement cannot be fully parsed).
+
+The lineage mapping is resolved at the **field-to-field** level from the object's SQL definition. If the SQL statement cannot be fully parsed, lineage falls back to the dataset level.
 
 #### Snowpipes
 
-> **Config:** `lineage.pipe.enabled` · **Default:** off · :material-lock:{ .amber } [Required privileges](#required-privileges)
+> **Config:** `lineage.pipe.enabled` · **Default:** off · :material-lock:{ .amber } [Required Privileges](#required-privileges)
 
-Ingested source files (from a cloud stage) → **Snowpipe** → target table. A data process is created for each Snowpipe that has loaded data into a table.
+Ingested source files (from a cloud stage) → **Snowpipe** → the target table. 
 
-#### Query-history operations
+A data process is created for each Snowpipe that loads data into a table.
 
-> **Config:** `lineage.history.enabled`, `lineage.history.period`, `lineage.history.warehouse` · **Default:** off · :material-lock:{ .amber } [Required privileges](#required-privileges) · :material-cash:{ .amber } Warehouse compute
+#### Query-History Operations
+
+> **Config:** `lineage.history.enabled`, `lineage.history.period`, `lineage.history.warehouse` · **Default:** off · :material-lock:{ .amber } [Required Privileges](#required-privileges) · :material-cash-multiple:{ .amber } Warehouse compute
 
 Input tables → **operation** (`INSERT`, `MERGE`, `UPDATE`, `CREATE TABLE AS SELECT`) → output tables, reconstructed from query history.
 
-- `lineage.history.period` — number of days of history to analyze (default `2`).
-- `lineage.history.warehouse` — restrict analysis to a specific warehouse (optional).
+- `lineage.history.period` — Number of days of history to analyze (default: `2`).
+- `lineage.history.warehouse` — Restrict analysis to a specific warehouse (optional).
 
 !!! note
-    Only the operations listed above are reconstructed. Manual `COPY INTO` statements
-    (outside Snowpipe) are not captured as lineage.
+    Only the operations listed above are reconstructed. Manual `COPY INTO` statements outside Snowpipe are not captured as lineage.
 
-### Classification & governance
+### Classification and Governance
 
-#### Data classification
+#### Data Classification
 
-> **Config:** `data_classification.enabled` · **Default:** off · :material-lock:{ .amber } [Required privileges](#required-privileges)
+> **Config:** `data_classification.enabled` · **Default:** off · :material-lock:{ .amber } [Required Privileges](#required-privileges)
 
-Retrieves Snowflake's **Privacy Category** and **Semantic Category** and attaches them to
-the relevant fields.
+Retrieves Snowflake's **Privacy Category** and **Semantic Category** values and attaches them to the corresponding fields.
 
-#### User-defined tags
+#### User-Defined Tags
 
 > **Config:** `user_defined_tags.enabled` · **Default:** off
 
-Retrieves user-defined Snowflake tags on tables, dynamic tables, views and table columns.
-**Read-only** — the connector never writes tags back to Snowflake.
+Retrieves user-defined Snowflake tags from tables, dynamic tables, views, and table columns.
+
+**Read-only**: The connector never writes tags back to Snowflake.
 
 ### Data
 
-#### Data profiling
+#### Data Profiling
 
-:material-cash:{ .amber } Warehouse compute · :material-lock:{ .amber } [Required privileges](#required-privileges)
+:material-cash-multiple:{ .amber } Warehouse compute · :material-lock:{ .amber } [Required Privileges](#required-privileges)
 
-Statistical profiles per field. The connector draws a random sample
-(`COUNT(*)` + `TABLESAMPLE`) sized to the requested row count; statistics are then computed from that sample.
-See [Data Profiling](../../../features-applications/cross-application-features/data-profiling.md).
+Statistical profiles per field. The connector draws a random sample (`COUNT(*)` and `TABLESAMPLE`) sized to the requested row count and computes profile statistics from that sample. For more information, see [Data Profiling](../../../features-applications/cross-application-features/data-profiling.md).
 
-#### Data sampling
+#### Data Sampling
 
-:material-cash:{ .amber } Warehouse compute · :material-lock:{ .amber } [Required privileges](#required-privileges)
+:material-cash-multiple:{ .amber } Warehouse compute · :material-lock:{ .amber } [Required Privileges](#required-privileges)
 
-Exposes a preview of field values, retrieved on demand from the sampled table. See
-[Data Sampling](../../../features-applications/cross-application-features/data-sampling.md).
+Exposes a preview of field values retrieved on demand from the sampled table. For more information, see [Data Sampling](../../../features-applications/cross-application-features/data-sampling.md).
 
-#### Data quality
+#### Data Quality (_Preview_)
 
-> **Config:** `import_observability_metrics.enabled` · **Default:** off · :material-cash:{ .amber } Warehouse compute · :material-lock:{ .amber } [Required privileges](#required-privileges)
+!!! warning "Preview" 
+    Data Quality support for Snowflake **Data Metric Functions** is a preview capability.
 
-Imports the results of Snowflake **Data Metric Functions** as data quality checks on the
-dataset, shown on its *Data quality* tab:
+> **Config:** `import_observability_metrics.enabled` · **Default:** off · :material-cash-multiple:{ .amber } Warehouse compute · :material-lock:{ .amber } [Required Privileges](#required-privileges)
 
-- **Expectations** — one check per expectation, carrying its latest measurement. A violated
-  expectation is reported as *Error*. A grouped expectation produces one check per group value,
-  capped at 100 grouped checks per dataset.
-- **Anomaly detection** — one check per monitored metric. A detected anomaly is reported as
-  *Warning*.
+Imports the results of Snowflake **Data Metric Functions** as data quality checks on the dataset and displays them on its **Data Quality** tab:
 
-A measurement Snowflake has not evaluated is never reported as a success: it takes the same
-status as a failure of its kind.
+- **Expectations**: One check per expectation, carrying its latest measurement. A violated expectation is reported as **Error**. A grouped expectation produces one check per group value, up to a maximum of 100 grouped checks per dataset.
+- **Anomaly detection**: One check per monitored metric. A detected anomaly is reported as **Warning**.
 
-Collection runs as a scheduled scanner job (`automation.collect-data-observability`, see
-[Process Configuration](../../scanners/scanner-setup.md#process-configuration-optional)),
-separately from metadata extraction, and covers every dataset of the connection. An expectation
-dropped in Snowflake stops being reported, with a lag of up to 30 minutes.
+A measurement Snowflake has not evaluated is never reported as a success. It takes the same status as a failure of its kind.
 
-## Required privileges
+Collection runs as a scheduled scanner job (`automation.collect-data-observability`, see [Process Configuration](../../scanners/scanner-setup.md#process-configuration-optional)), separately from metadata extraction, and covers all datasets in the connection. 
 
-The connector is **read-only**. Grant only what the enabled features need — the table
-below maps each capability to the Snowflake objects it reads and the privilege required.
+When an expectation is removed from Snowflake, it stops being reported after a delay of up to 30 minutes.
 
-| Capability | Snowflake objects queried | Privilege required |
+## Required Privileges
+
+The connector is **read-only** and never modifies Snowflake objects. Grant only the privileges required by the features you enable. 
+
+The following table maps each capability to the Snowflake objects it reads and the required privileges.
+
+| Capability | Snowflake Objects Queried | Required Privileges |
 | :--- | :--- | :--- |
-| Core metadata (tables, views, columns) | `INFORMATION_SCHEMA.DATABASES` / `TABLES` / `COLUMNS` | `USAGE` on the database & schemas; access to the objects |
-| Primary & foreign keys | `SHOW PRIMARY KEYS`, `SHOW IMPORTED KEYS` | Access to the tables |
-| View lineage | `SHOW VIEWS` (view definition); `INFORMATION_SCHEMA.VIEWS` when caching is enabled | `SELECT` on the views (secure views: owner role or `SNOWFLAKE.OBJECT_VIEWER`) |
-| Dynamic table definition lineage | `GET_DDL('DYNAMIC_TABLE', …)` | `SELECT` on the dynamic tables |
-| Snowpipe lineage | `SNOWFLAKE.ACCOUNT_USAGE.PIPES`; `INFORMATION_SCHEMA.COPY_HISTORY()` (last 14 days) | `IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE` + `MONITOR` on each pipe |
-| Query-history operation lineage | `SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY`, `QUERY_HISTORY` | `IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE` — requires Snowflake **Enterprise Edition** |
-| Data classification | `SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES` | `IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE` |
-| User-defined tags | `INFORMATION_SCHEMA.TAG_REFERENCES()` / `TAG_REFERENCES_ALL_COLUMNS()`, `SHOW TAGS IN ACCOUNT` | Access to the tagged objects (same grants as core metadata) |
-| Data sampling & profiling | Table data (`SELECT … FROM <table>`) | `SELECT` on the targeted tables |
-| Data quality (DMF results) | `SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_*` views, `SNOWFLAKE.ACCOUNT_USAGE.DATA_METRIC_FUNCTION_EXPECTATIONS` | `SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER` application role for the `SNOWFLAKE.LOCAL` views; `SNOWFLAKE.USAGE_VIEWER` or `SNOWFLAKE.GOVERNANCE_VIEWER` database role for `ACCOUNT_USAGE` — requires Snowflake **Enterprise Edition** |
-| Multi-account auto-discovery | `SNOWFLAKE.ORGANIZATION_USAGE.ACCOUNTS` | `SNOWFLAKE.ORGANIZATION_ACCOUNTS_VIEWER` database role (granted by an ORGADMIN) |
+| Core metadata (tables, views, columns) | `INFORMATION_SCHEMA.DATABASES`, `TABLES`, `COLUMNS` | `USAGE` on the database and schemas, and access to the objects. |
+| Primary and foreign keys | `SHOW PRIMARY KEYS`, `SHOW IMPORTED KEYS` | Access to the tables. |
+| View lineage | `SHOW VIEWS` (view definition); `INFORMATION_SCHEMA.VIEWS` when caching is enabled | `SELECT` on the views. For secure views, the owner role or `SNOWFLAKE.OBJECT_VIEWER` is required. |
+| Dynamic table definition lineage | `GET_DDL('DYNAMIC_TABLE', …)` | `SELECT` on the dynamic tables. |
+| Snowpipe lineage | `SNOWFLAKE.ACCOUNT_USAGE.PIPES`; `INFORMATION_SCHEMA.COPY_HISTORY()` (last 14 days) | `IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE` and `MONITOR` on each pipe. |
+| Query-history operation lineage | `SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY`, `QUERY_HISTORY` | `IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE`. Requires Snowflake **Enterprise Edition**. |
+| Data classification | `SNOWFLAKE.ACCOUNT_USAGE.TAG_REFERENCES` | `IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE`. |
+| User-defined tags | `INFORMATION_SCHEMA.TAG_REFERENCES()` / `TAG_REFERENCES_ALL_COLUMNS()`, `SHOW TAGS IN ACCOUNT` | Access to the tagged objects (same privileges as core metadata). |
+| Data sampling and profiling | Table data (`SELECT … FROM <table>`) | `SELECT` on the targeted tables. |
+| Data quality (DMF results) (**_Preview_**) | `SNOWFLAKE.LOCAL.DATA_QUALITY_MONITORING_*` views, `SNOWFLAKE.ACCOUNT_USAGE.DATA_METRIC_FUNCTION_EXPECTATIONS` | `SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER` application role for the `SNOWFLAKE.LOCAL` views; `SNOWFLAKE.USAGE_VIEWER` or `SNOWFLAKE.GOVERNANCE_VIEWER` database role for `ACCOUNT_USAGE`. Requires Snowflake **Enterprise Edition**. |
+| Multi-account auto-discovery | `SNOWFLAKE.ORGANIZATION_USAGE.ACCOUNTS` | `SNOWFLAKE.ORGANIZATION_ACCOUNTS_VIEWER` database role (granted by an `ORGADMIN`). |
 
 !!! note
-    Granting `SELECT` lets the connector read object **definitions and structure** (needed for
-    view and dynamic-table lineage). Actual **table data** is read only when data sampling or
-    profiling is enabled.
+    Granting `SELECT` allows the connector to read object **definitions and structure** required for view and dynamic-table lineage. Actual **table data** is read only when data sampling or profiling is enabled.
 
 Example grants for a dedicated role (adapt names, then validate against your policy):
 
@@ -430,12 +386,12 @@ GRANT SELECT ON FUTURE VIEWS          IN DATABASE <DB> TO ROLE SCANNER;
 GRANT SELECT ON FUTURE DYNAMIC TABLES IN DATABASE <DB> TO ROLE SCANNER;
 ```
 
-## Configuration reference
+## Configuration Reference
 
-The table below lists the properties available in a Snowflake connection file.
+The following table lists the properties available in a Snowflake connection file.
 
 !!! note
-    A template of the configuration file is available in [this repository](https://github.com/zeenea/connector-conf-templates/tree/main/templates).
+    A configuration file template is available in [this repository](https://github.com/zeenea/connector-conf-templates/tree/main/templates).
 
 | Property | Default | Required | Description |
 | :--- | :--- | :--- | :--- |
@@ -445,43 +401,43 @@ The table below lists the properties available in a Snowflake connection file.
 | `connector_id` | — | Yes | Connector type. Must be `snowflake-v2`. |
 | `enabled` | `true` | No | Whether the connection is active. |
 | **Connection** | | | |
-| `connection.url` | — | Yes | JDBC URL. `db` is required; `role` and `warehouse` are required unless the user has defaults. |
+| `connection.url` | — | Yes | JDBC URL. The `db` is required. `role` and `warehouse` are required unless the user has defaults. |
 | `connection.username` | — | Yes | Snowflake username. |
 | `connection.password` | — | Conditional | Programmatic Access Token (PAT). Not required with key pair authentication. |
 | `connection.private_key_path` | — | Conditional | Full path to the PKCS#8 private key file, for example `rsa_key.p8`. Not required with PAT authentication. |
 | `connection.passphrase` | — | Conditional | Passphrase protecting the private key. Set to "" if the key is not encrypted. |
-| **Multi-account** | | | |
-| `multi_account.list` | *(auto-discovery)* | No | List of `<org>-<account>` identifiers (e.g. `["myorg-account1", "myorg-account2"]`). If unset, accounts are discovered automatically. See [Multiple accounts](#multiple-accounts). |
-| `<org>-<account>.*` | *(falls back to `connection.*`)* | No | Per-account `url`, `username`, `password`, `private_key_path`, `passphrase`. Required for every account other than the one declared in `connection.*`. |
+| **Multi-Account** | | | |
+| `multi_account.list` | *(auto-discovery)* | No | List of `<org>-<account>` identifiers (for example, `["myorg-account1", "myorg-account2"]`). If unset, accounts are discovered automatically. See [Multiple Accounts](#multiple-accounts). |
+| `<org>-<account>.*` | *(falls back to `connection.*`)* | No | Per-account `url`, `username`, `password`, `private_key_path`, and `passphrase`. Required for every account other than the one declared in `connection.*`. |
 | **Filtering** | | | |
 | `inventory_filters` | *(none)* | No | Which objects are cataloged (`ACCEPT` / `REJECT`). See [Filtering](#filtering). |
 | `sampling_filters` | *(none)* | No | Which objects data sampling runs on. See [Filtering](#filtering). |
 | `profiling_filters` | *(none)* | No | Which objects data profiling runs on, with optional overrides. See [Filtering](#filtering). |
 | **Lineage** | | | |
 | `lineage.view.enabled` | `true` | No | View lineage. See [Views](#views). |
-| `lineage.dynamic_table.enabled` | `true` | No | Dynamic table lineage. See [Dynamic table definitions](#dynamic-table-definitions). |
+| `lineage.dynamic_table.enabled` | `true` | No | Dynamic table lineage. See [Dynamic Table Definitions](#dynamic-table-definitions). |
 | `lineage.pipe.enabled` | `false` | No | Snowpipe lineage. See [Snowpipes](#snowpipes). |
-| `lineage.history.enabled` | `false` | No | Query history lineage. See [Query-history operations](#query-history-operations). |
+| `lineage.history.enabled` | `false` | No | Query-history lineage. See [Query-History Operations](#query-history-operations). |
 | `lineage.history.period` | `2` | No | Number of days of history to analyze. |
 | `lineage.history.warehouse` | *(none)* | No | Restrict history analysis to a specific warehouse. |
-| **Classification & tags** | | | |
-| `data_classification.enabled` | `false` | No | Privacy & semantic categories. See [Data classification](#data-classification). |
-| `user_defined_tags.enabled` | `false` | No | User-defined tags (read-only). See [User-defined tags](#user-defined-tags). |
-| **Data quality** | | | |
-| `import_observability_metrics.enabled` | `false` | No | Enables data quality collection for every dataset of the connection. Read by the scanner, which runs it as a scheduled job. See [Data quality](#data-quality). |
-| **Extraction caching** | | | |
-| `cache.enabled` | `false` | No | Enable extraction caching. See [Extraction caching](#extraction-caching). |
+| **Classification and Tags** | | | |
+| `data_classification.enabled` | `false` | No | Privacy and semantic categories. See [Data Classification](#data-classification). |
+| `user_defined_tags.enabled` | `false` | No | User-defined tags (read-only). See [User-Defined Tags](#user-defined-tags). |
+| **Data Quality _(Preview)_** | | | |
+| `import_observability_metrics.enabled` | `false` | No | Enables data quality collection for every dataset in the connection. Read by the scanner, which runs it as a scheduled job. See [Data Quality](#data-quality-preview). |
+| **Extraction Caching** | | | |
+| `cache.enabled` | `false` | No | Enable extraction caching. See [Extraction Caching](#extraction-caching). |
 | `cache.folder` | *(in-memory)* | No | Directory where cache files are stored. In-memory if unset. |
 | `cache.ttl` | `PT12H` | No | Cache validity period (ISO-8601 duration). |
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
+| Symptom | Likely Cause | Fix |
 | :--- | :--- | :--- |
-| The connection is rejected at startup with an authentication error | Password authentication is no longer available for service users | Switch to key pair, or to a PAT set as `connection.password` — see [Connecting to Snowflake](#connecting-to-snowflake) |
-| The connection is rejected before anything is cataloged | No `db` parameter in the JDBC URL | Add `db=<DB>` to `connection.url` — see [Connecting to Snowflake](#connecting-to-snowflake) |
-| Databases, schemas or tables missing from the inventory, with no error | Snowflake returns only what the service role may see | Grant `USAGE` on the database and schemas (`FUTURE` grants for new objects) — see [Required privileges](#required-privileges) |
-| Views or dynamic tables sync, but lineage is missing or stays at table level | `SELECT` missing on the object, or secure view not readable by the role. Unparsable SQL also falls back to table level (expected) | Grant `SELECT` on views and dynamic tables; `SNOWFLAKE.OBJECT_VIEWER` for secure views — see [Required privileges](#required-privileges) |
-| `lineage.history.enabled = true`, but no operation is created | Account is not Enterprise Edition, `IMPORTED PRIVILEGES` missing, or `lineage.history.period` too short (default `2` days) | Check the edition, grant `IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE`, widen the period — see [Query-history operations](#query-history-operations) |
-| The *Data quality* tab shows an error instead of checks | The role cannot read the data quality monitoring views, or the account is not Enterprise Edition | Grant `SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER` and `SNOWFLAKE.GOVERNANCE_VIEWER` (or `USAGE_VIEWER`), and check the edition — see [Required privileges](#required-privileges) |
-| Only one account is cataloged although several are expected | `ORGANIZATION_ACCOUNTS_VIEWER` missing, account identifiers not in `<org>-<account>` format, or an account has no credentials of its own — the fallback to `connection.*` is not valid on another account | Fix the identifiers, declare per-account credentials, or list the accounts in `multi_account.list` — see [Multiple accounts](#multiple-accounts) |
+| The connection is rejected at startup with an authentication error. | Password authentication is no longer supported for service users. | Switch to key pair authentication or to a PAT set as `connection.password`. See [Connecting to Snowflake](#connecting-to-snowflake). |
+| The connection is rejected before any objects are cataloged. | The JDBC URL does not include the `db` parameter. | Add `db=<DB>` to `connection.url`. See [Connecting to Snowflake](#connecting-to-snowflake). |
+| Databases, schemas, or tables are missing from the inventory, with no error reported. | Snowflake returns only the objects visible to the service role. | Grant `USAGE` on the database and schemas, including `FUTURE` grants for new objects. See [Required Privileges](#required-privileges). |
+| Views or dynamic tables are cataloged, but lineage is missing or remains at table level. | `SELECT` is not granted on the object or the role cannot read the secure view. SQL that cannot be fully parsed also falls back to table level (expected). | Grant `SELECT` on views and dynamic tables, and grant `SNOWFLAKE.OBJECT_VIEWER` for secure views. See [Required Privileges](#required-privileges). |
+| `lineage.history.enabled = true`, but no operation is created. | The Snowflake account is not Enterprise Edition, `IMPORTED PRIVILEGES` is not granted, or `lineage.history.period` is too short (default: `2` days). | Verify the Snowflake edition, grant `IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE`, and increase the history period if necessary. See [Query-History Operations](#query-history-operations). |
+| The **Data quality** tab shows an error instead of data quality checks. | The role cannot read the data quality monitoring views, or the Snowflake account is not Enterprise Edition. | Grant `SNOWFLAKE.DATA_QUALITY_MONITORING_VIEWER` and `SNOWFLAKE.GOVERNANCE_VIEWER` (or `USAGE_VIEWER`), and verify the Snowflake edition. See [Required Privileges](#required-privileges). |
+| Only one account is cataloged although several are expected. | `ORGANIZATION_ACCOUNTS_VIEWER` is missing, account identifiers are not in the `<org>-<account>` format, or an account does not have its own credentials. The fallback to `connection.*` is not valid on another account. | Correct the account identifiers, declare per-account credentials, or list the accounts explicitly in `multi_account.list`. See [Multiple Accounts](#multiple-accounts). |
