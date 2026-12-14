@@ -1,6 +1,6 @@
-# Google Dataplex V2 Connector Guide
+# Google Dataplex (V2) Connector Guide
 
-The Google Dataplex connector V2 catalogs the BigQuery tables described in **Dataplex Universal
+The Google Dataplex (V2) connector, based on the Public Connector SDK, catalogs the BigQuery tables described in **Dataplex Universal
 Catalog** — tables, external tables, views and their fields — and enriches them with lineage
 read from the Google Cloud Data Lineage API, across one or several Google Cloud projects.
 
@@ -15,17 +15,18 @@ read from the Google Cloud Data Lineage API, across one or several Google Cloud 
 | Filtering (inventory) | :material-check-circle:{ .green } Supported |
 | **Objects & metadata** | |
 | BigQuery table entries (tables, external tables, views) and their fields | :material-check-circle:{ .green } Supported |
-| Other Dataplex entries (Cloud Storage, custom entry types…), and the entry of the BigQuery dataset itself — its tables are cataloged | :material-close-circle:{ .red } Not supported — skipped |
+| Other Dataplex entries (Cloud Storage, custom entry types…) | :material-close-circle:{ .red } Not supported |
 | Technical properties (e.g. table type) | :material-check-circle:{ .green } Supported |
 | Primary & foreign keys | :material-close-circle:{ .red } Not supported |
 | Nested & repeated columns | :material-close-circle:{ .red } Not supported — imported as a single field |
 | **Lineage** | |
-| Table transformation & copy jobs | :material-check-circle:{ .green } Supported — table-to-table, and field-to-field with `data_lineage_streaming`¹ |
+| Table transformation jobs | :material-check-circle:{ .green } Supported — table-to-table, and field-to-field with `data_lineage_streaming`¹ |
+| Copy jobs | :material-check-circle:{ .green } Supported — table-to-table |
 | Views | :material-check-circle:{ .green } Table-to-table, only from the Data Lineage API² |
 | Jobs run in another project | :material-check-circle:{ .green } Supported with `data_lineage_api` and `data_lineage_streaming` — not with `process_crawl` |
-| Load jobs from Cloud Storage | :material-close-circle:{ .red } Not supported — Cloud Storage sources are skipped |
+| Load jobs from Cloud Storage | :material-close-circle:{ .red } Not supported |
 | **Classification & governance** | |
-| Dataplex aspects (other than schema and table type), BigQuery labels | :material-close-circle:{ .red } Not supported |
+| BigQuery labels | :material-close-circle:{ .red } Not supported |
 | Policy tags & column-level security | :material-close-circle:{ .red } Not supported |
 | **Data** | |
 | Data sampling | :material-close-circle:{ .red } Not supported |
@@ -60,7 +61,7 @@ Before creating the connection, make sure you have:
 ### Installing the plugin
 
 The Google Dataplex connector ships in the **Google Cloud V2** plugin, together with the
-BigQuery V2 connector. Download it from [Zeenea Connector Downloads](./zeenea-connectors-list.md)
+BigQuery connector. Download it from [Zeenea Connector Downloads](./zeenea-connectors-list.md)
 and follow
 [Installing and Configuring Connectors as a Plugin](./zeenea-connectors-install-as-plugin.md).
 
@@ -117,7 +118,7 @@ A missing or empty `scope.project_id` or `scope.location_id` fails the connectio
 `location_id and project_id parameters are mandatory`.
 
 !!! note
-    `connection.project_id` and `connection.billing_project_id`, read by the BigQuery V2
+    `connection.project_id` and `connection.billing_project_id`, read by the BigQuery
     connector, are ignored by this connector: the scope is set by `scope.project_id` only.
 
 ## Detailed capabilities & configuration
@@ -273,7 +274,7 @@ See [Identification keys](../../features-applications/studio/stewardship/zeenea-
 
 !!! note
     The entry group is part of the key: the same BigQuery table described in two entry groups is
-    cataloged twice. The keys differ from those of the BigQuery V2 connector, so a table
+    cataloged twice. The keys differ from those of the BigQuery connector, so a table
     cataloged by both connectors appears as two datasets.
 
 ### Lineage
@@ -303,13 +304,12 @@ The value is case-insensitive. Any other value fails the connection creation wit
 Every strategy reads lineage at the location of the entry — falling back to
 `scope.location_id` when the entry has none — and drops a link whose source is the table itself.
 
-#### Table transformation & copy jobs
+#### Table transformation jobs
 
 > **Config:** `lineage.strategy` · **Default:** `data_lineage_api` ·
 > :material-lock:{ .amber } [Required privileges](#required-privileges)
 
-Source tables → **operation** → output table, for the jobs that write into a table, copy jobs
-included.
+Source tables → **operation** → output table, for the statements that write into a table.
 
 **`data_lineage_api`** searches the links whose target is the table, one search per table. It reads
 the links of every run within the retention window, including those of jobs run in another
@@ -345,6 +345,12 @@ with the number of tables times the number of lineage processes of their project
 - The read is best-effort: a process whose runs or events cannot be read is skipped, with one
   warning per read; the table then gets the lineage read so far.
 
+#### Copy jobs
+
+Source table → **copy** → destination table, at **table-to-table** level. Reported natively by
+the Data Lineage API, with every strategy — nothing to enable. Copy jobs are read like
+[table transformation jobs](#table-transformation-jobs), with the same limits per strategy.
+
 #### Views
 
 The view definition SQL is **not read** by this connector. A view gets lineage only like a
@@ -360,7 +366,7 @@ The API names every source as `{system}:{name}`, and the connector maps the syst
 | :--- | :--- |
 | BigQuery | The table, with the entry group of the extracted table. The edge resolves only if this connection catalogs the source table in that same entry group. |
 | Redshift, MySQL, Oracle, PostgreSQL, SQL Server, Db2, Snowflake, Hive | The table of the matching connector, matched by host and port — by account for Snowflake. A source with no host is skipped. |
-| Cloud Storage | **Not resolved** — the API reports Cloud Storage sources at bucket level (`gcs:{bucket}`), which this connector skips with a `google_cloud_lineage_unsupported_source_type` warning. Use the BigQuery V2 connector for load jobs from Cloud Storage. |
+| Cloud Storage | **Not resolved** — the API reports Cloud Storage sources at bucket level (`gcs:{bucket}`), which this connector skips with a `google_cloud_lineage_unsupported_source_type` warning. Use the BigQuery connector for load jobs from Cloud Storage. |
 
 Any other system, or a name the connector cannot parse, is logged and skipped. A source repeated
 in several links is declared once. Links from systems outside Google Cloud appear only if their
@@ -421,7 +427,7 @@ gcloud projects add-iam-policy-binding "$JOB_PROJECT" --member="$SA" \
 
 ## Configuration reference
 
-The table below lists the connection properties handled by the Google Dataplex V2 connector.
+The table below lists the connection properties handled by the Google Dataplex connector.
 
 !!! note
     A template of the configuration file is available in [this repository](https://github.com/zeenea/connector-conf-templates/tree/main/templates).
@@ -463,5 +469,5 @@ The table below lists the connection properties handled by the Google Dataplex V
 | Objects sync but no lineage appears, with `data_lineage_api`, and no warning | The service account lacks `datalineage.events.get` | Grant `roles/datalineage.viewer` — see [Required privileges](#required-privileges) |
 | Lineage missing for tables written by jobs run in another project | `process_crawl` never reads those projects; with the other strategies, the job project is not readable | Switch to `data_lineage_api` or `data_lineage_streaming`, and grant `roles/datalineage.viewer` on the job project |
 | Lineage missing for a table written by several jobs, with `process_crawl` | Only the last run of each process is read | Switch to `data_lineage_api` or `data_lineage_streaming` |
-| No lineage from Cloud Storage, warning `google_cloud_lineage_unsupported_source_type` | Cloud Storage sources are not resolved by this connector | Catalog these tables with the BigQuery V2 connector |
+| No lineage from Cloud Storage, warning `google_cloud_lineage_unsupported_source_type` | Cloud Storage sources are not resolved by this connector | Catalog these tables with the BigQuery connector |
 | No lineage on a recently enabled project | Google records nothing before the Data Lineage API is enabled on the project | Wait — a job's lineage appears up to 24 hours after it runs. Activity from before the API was enabled is never recovered |
