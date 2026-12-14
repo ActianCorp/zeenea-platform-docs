@@ -20,14 +20,10 @@ Configure a single secret manager for the scanner in `application.conf`:
 
 ```hocon
 secret-manager {
-  provider = "<PROVIDER>"      
-  configuration {              # provider settings; flat keys, string values
-    ...
-  }
-  proxy {                      # optional
-    ...
-  }
-  key = "scanner"              # optional: the secret used for substitutions in application.conf itself (default "scanner")
+  provider = "<PROVIDER>"
+  configuration { ... }        # provider settings; flat keys, string values
+  proxy { ... }                # optional
+  keys = ["scanner/common", "personal/extra"]   # optional: the secrets used for substitutions in application.conf itself
 }
 ```
 
@@ -37,6 +33,13 @@ secret-manager {
 * If no `secret-manager` block is configured, no secret manager is used. The log shows `secret_manager_not_in_use`.
 * Keep the values in `configuration` as quoted strings, including numbers. For example, `timeout-seconds = "30"`.
 * The scanner creates the provider at startup. A configuration error (such as a missing key, an unreadable keystore, or an `http://` URL) stops the scanner with a message that identifies the setting.
+* `keys`: A list of the secrets to read, merged in the specified order. 
+
+    * When two secrets define the same field, the later secret overrides the earlier one. This lets you split secrets, for example, into a shared secret and a personal secret.
+    * If a secret is missing or cannot be read, the scanner logs `secret_manager_missing_secret` and continues resolving fields from the other secrets.
+    * Without `keys` or `key`, the secret `scanner` is read.
+    * `key` (a single secret) is deprecated but remains supported. If `keys` is defined, `key` is ignored. We recommend replacing `key` with `keys`.
+    * At startup, the scanner logs the secrets it reads (`secret_manager_keys`). Secret values are never logged.
 
 ### Connection-Level Configuration
 
@@ -49,7 +52,7 @@ connector_id = "postgresql"
 
 secret_manager {
   enabled = true
-  key = "zeenea/postgres-prod"        # the secret to read; its format depends on the provider
+  keys = ["project/postgres-common", "project/postgres-prod"]   # the secrets to read, merged in order
 }
 
 connection {
@@ -64,11 +67,16 @@ connection {
 ```
 
 * `secret_manager.enabled` defaults to `false`.
-* When `key` is missing, the scanner uses the connection `code` as the key and logs the warning `secret_manager_no_identifier_key_found`.
 * A secret is a set of named **fields**. Each provider section describes the fields available in a secret (for example, `username` and `password` for a JSON secret, or `Password` for CyberArk).
 * Use `${secret_manager.<field>}` for a required value, and `${?secret_manager.<field>}` for an optional one (standard HOCON syntax).
 * When the secret or field cannot be found, the scanner logs `secret_manager_missing_secret` or `secret_manager_missing_key_value`. A required substitution cannot be resolved (`Could not resolve substitution to a value`), so the connection does not load.
 * The scanner calls the secret manager for each substitution and caches nothing. As a result, a rotated password is picked up the next time the connection configuration is loaded.
+* `keys`: A list of the secrets to read, merged in the specified order, as in the scanner configuration. 
+
+    * Without `keys` or `key`, the connection code is read, and the warning `secret_manager_no_identifier_key_found` is logged.
+    * `key` (a single secret) is deprecated but remains supported. If `keys` is defined, `key` is ignored. We recommend replacing `key` with `keys`.
+    * The merged secrets apply to the `${secret_manager.<field>}` substitutions and to the secret values passed to the connector.
+    * Any value other than a list, such as a plain string, makes the connection fail to load. The resulting error message identifies `keys`.
 
 ## Providers
 
@@ -82,11 +90,11 @@ Use the following table to compare the supported providers:
 | --- | --- | --- | --- | --- |
 | `file` | Local HOCON file | File permissions | None | Testing or when an external tool writes the file |
 | `aws-secrets-manager` | AWS Secrets Manager | Access key, AWS profile, or the default AWS credential chain (for example, instance role) | AWS API | Scanner running on AWS |
-| `cyberark-credential-provider` **(_Preview_)** | CyberArk vault through the local **Credential Provider (CP)** agent | The agent's AppID rules (machine, OS user, and path); no credentials are stored in the scanner | None (local CLI) | CyberArk with a CP agent installed on the scanner host |
-| `cyberark-central-credential-provider` **(_Preview_)** | CyberArk vault through the **Central Credential Provider (CCP)** REST API | Client certificate (mTLS) | HTTPS to CCP | CyberArk without a local agent |
+| `cyberark-credential-provider` **(Preview)** | CyberArk vault through the local **Credential Provider (CP)** agent | The agent's AppID rules (machine, OS user, and path); no credentials are stored in the scanner | None (local CLI) | CyberArk with a CP agent installed on the scanner host |
+| `cyberark-central-credential-provider` **(Preview)** | CyberArk vault through the **Central Credential Provider (CCP)** REST API | Client certificate (mTLS) | HTTPS to CCP | CyberArk without a local agent |
 | `hashicorp-vault` | HashiCorp Vault or OpenBao (KV v1/v2) | Token, AppRole, Kubernetes, or TLS certificate | HTTPS to Vault | HashiCorp Vault or OpenBao users |
 | `gcp-secret-manager` | Google Cloud Secret Manager | Service account key or the metadata server (GCE, GKE, Cloud Run) | HTTPS to Google Cloud | Scanner running on GCP |
-| `azure-key-vault` **(_Preview_)** | Azure Key Vault (secrets) | Client secret, client certificate, managed identity, or AKS workload identity | HTTPS to Azure | Scanner running on Azure |
+| `azure-key-vault` **(Preview)** | Azure Key Vault (secrets) | Client secret, client certificate, managed identity, or AKS workload identity | HTTPS to Azure | Scanner running on Azure |
 
 !!! tip "Recommended Authentication Methods"
     Prefer an authentication method that does not store long-lived secrets on the scanner host. Examples include the CyberArk CP agent, the GCP metadata server, Azure managed identities or workload identities, AWS instance roles, and Vault Kubernetes authentication.
