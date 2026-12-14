@@ -73,7 +73,7 @@ connection {
 * The scanner calls the secret manager for each substitution and caches nothing. As a result, a rotated password is picked up the next time the connection configuration is loaded.
 * `keys`: A list of the secrets to read, merged in the specified order, as in the scanner configuration. 
 
-    * Without `keys` or `key`, the connection code is read, and the warning `secret_manager_no_identifier_key_found` is logged.
+    * Without `keys` or `key`, the connection `code` is read, and the warning `secret_manager_no_identifier_key_found` is logged.
     * `key` (a single secret) is deprecated but remains supported. If `keys` is defined, `key` is ignored. We recommend replacing `key` with `keys`.
     * The merged secrets apply to the `${secret_manager.<field>}` substitutions and to the secret values passed to the connector.
     * Any value other than a list, such as a plain string, makes the connection fail to load. The resulting error message identifies `keys`.
@@ -238,9 +238,9 @@ Grant the IAM permission `secretsmanager:GetSecretValue` on the secrets. If the 
 `provider = "cyberark-credential-provider"`
 
 !!! warning "Preview"
-    This provider is in **Preview**.
+    This secret manager provider is in **Preview**.
 
-Calls the CyberArk Credential Provider (CP) agent installed on the scanner host through its `clipasswordsdk` command-line tool. The scanner stores no CyberArk credentials. The agent authenticates the application using the AppID rules defined in CyberArk.
+Calls the CyberArk Credential Provider (CP) agent installed on the scanner host through its `clipasswordsdk` command line. The scanner does not store CyberArk credentials. The agent authenticates the application using the AppID rules defined in CyberArk.
 
 #### Configuration
 
@@ -261,7 +261,7 @@ In the connection file, specify the CyberArk query and the fields to substitute:
 ```hocon
 secret_manager {
   enabled = true
-  key = "Safe=<SAFE>;Folder=Root;Username=<USER_NAME>"   # passed to -p Query=
+  key = "Safe=<SAFE>;Folder=Root;Username=<USER_NAME>"   # a CyberArk query, as passed to -p Query=
 }
 connection {
   username = ${secret_manager.PassProps.UserName}
@@ -280,20 +280,20 @@ sudo -u <SCANNER_USER> /opt/CARKaim/sdk/clipasswordsdk GetPassword \
 
 #### Key and Fields
 
-* **Key**: A CyberArk query, such as `Safe=<SAFE>;Folder=Root;Object=<OBJECT>` or `Safe=<SAFE>;Folder=Root;Username=<USER_NAME>`.
+* **Key**: A CyberArk query, such as `Safe=…;Folder=…;Object=…` or `Username=…`.
 * **Fields**: The exact names listed in `output-fields`. Field names containing dots, such as `PassProps.UserName`, work without modification.
-* **Values**: Returned as printed by the CLI. Only the trailing newline is removed; leading and trailing spaces are preserved.
+* **Values**: Returned as printed by the CLI. Only the trailing newline is removed. Leading and trailing spaces are preserved.
 
 #### Behavior
 
 * **Calls:** The scanner makes one CLI call per output field. The command runs directly, without a shell, so the key cannot inject commands.
-* **Errors:** If any field fails because of a nonzero exit code or a timeout, the entire secret is reported as not found, and the remaining fields are not requested. On a timeout, the process and its child processes are stopped. There is no retry. The CLI's error output (for example, `APPAP004E`) is logged in `cyberark_cp_read_error`.
+* **Errors:** If any field fails (a nonzero exit code or a timeout), the entire secret is reported as not found, and the remaining fields are not requested. On a timeout, the process and its child processes are stopped. There is no retry. The CLI's error output (for example, `APPAP004E`) is logged in `cyberark_cp_read_error`.
 
 #### Setup on the CyberArk Side
 
 Ask the CyberArk administrator to configure the following:
 
-* An AppID for the scanner with authentication rules for allowed machines, the OS user of the scanner service, and the scanner executable path, if supported by your CP version when running from a JVM. Verify compatibility with your version.
+* An AppID for the scanner, with its authentication rules: allowed machines, OS user of the scanner service, and scanner executable path (if supported by your CP version when running from a JVM). Verify compatibility with your CP version.
 * The Credential Provider's user as a member of the safe with only the **Retrieve accounts** and **List accounts** permissions.
 * A dedicated safe or least-privilege membership for the accounts required by the scanner.
 * Monitoring of the retrieval audit for the scanner's AppID.
@@ -303,7 +303,7 @@ Ask the CyberArk administrator to configure the following:
 `provider = "cyberark-central-credential-provider"`
 
 !!! warning "Preview"
-    This provider is in **Preview**.
+    This secret manager provider is in **Preview**.
     
 Calls the CyberArk Central Credential Provider (CCP) web service over HTTPS, authenticated by a client certificate (mTLS). No agent is required on the scanner host.
 
@@ -313,15 +313,15 @@ Calls the CyberArk Central Credential Provider (CCP) web service over HTTPS, aut
 secret-manager {
   provider = "cyberark-central-credential-provider"
   configuration {
-    url                 = "https://<CCP_HOST>"            # required; HTTPS only
-    app-id              = "<APP_ID>"                      # required
-    keystore-path       = "/etc/zeenea/ccp-client.p12"     # required: client certificate + private key
-    keystore-password   = ${?CCP_KEYSTORE_PASSWORD}
-    keystore-type       = "PKCS12"                        # default
-    truststore-path     = "/etc/zeenea/ccp-ca.p12"         # optional: CA of the CCP server certificate
+    url               = "https://<CCP_HOST>"            # required, https only
+    app-id            = "<APP_ID>"                       # required
+    keystore-path     = "/etc/zeenea/ccp-client.p12"     # required: client certificate + private key
+    keystore-password = ${?CCP_KEYSTORE_PASSWORD}
+    keystore-type     = "PKCS12"                         # default
+    truststore-path   = "/etc/zeenea/ccp-ca.p12"         # optional: CA of the CCP server certificate
     truststore-password = ${?CCP_TRUSTSTORE_PASSWORD}
-    timeout-seconds     = "30"
-    max-retries         = "2"
+    timeout-seconds   = "30"
+    max-retries       = "2"
   }
   proxy { ... }   # optional
 }
@@ -333,7 +333,7 @@ The scanner uses a client certificate (mTLS) read from `keystore-path`. For inst
 
 #### Key and Fields
 
-* **Key**: The same CyberArk query format as the CP provider, such as `Safe=<SAFE>;Folder=Root;Username=<USER_NAME>`. The same [CP connection file example](#cyberark-credential-provider-preview) also works with CCP.
+* **Key**: The same CyberArk query format as the CP provider, such as `Safe=…;Folder=…;Username=…`. The same [CP connection file](#cyberark-credential-provider-preview) also works with CCP.
 * **Fields**:
     * Every property returned by CCP, using its original name (for example, `Content`, `UserName`, or `Address`).
     * Aliases compatible with the CP provider: `Password` (maps to `Content`) and `PassProps.<Property>` (for example, `PassProps.UserName`).
@@ -344,7 +344,6 @@ The scanner uses a client certificate (mTLS) read from `keystore-path`. For inst
 * **Logging:** Secret values are never logged. Errors log only CCP's `ErrorCode` and `ErrorMsg`.
 
 #### Setup on the CyberArk Side
-
 
 * An AppID that authenticates by client certificate (serial number, issuer, or subject), ideally combined with allowed machines.
 * The client certificate and its private key in `keystore-path`, as described in [TLS](#tls).
@@ -484,7 +483,7 @@ To follow the principle of least privilege, grant the role on each secret rather
 `provider = "azure-key-vault"`
 
 !!! warning "Preview"
-    This provider is in **Preview**.
+    This secret manager provider is in **Preview**.
 
 Reads secrets from Azure Key Vault through its REST API.
 
@@ -494,11 +493,11 @@ Reads secrets from Azure Key Vault through its REST API.
 secret-manager {
   provider = "azure-key-vault"
   configuration {
-    url             = "https://<VAULT_NAME>.vault.azure.net"   # required; HTTPS only
-    auth-method     = "managed-identity"   # required: client-secret | client-certificate | managed-identity | workload-identity
+    url         = "https://<VAULT_NAME>.vault.azure.net"   # required, https only
+    auth-method = "managed-identity"   # required: client-secret | client-certificate | managed-identity | workload-identity
     # ...authentication settings, see below
-    api-version     = "7.4"                # default
-    truststore-path = "..."                # optional
+    api-version = "7.4"                # default
+    truststore-path = "..."            # optional
     timeout-seconds = "30"
     max-retries     = "2"
   }
@@ -510,10 +509,10 @@ secret-manager {
 
 | `auth-method` | Settings | Description |
 | --- | --- | --- |
-| `managed-identity` | `client-id` (optional for a user-assigned identity) | Uses the Azure VM or VM scale set identity through IMDS. This is the recommended authentication method on Azure because no secret is stored. |
-| `workload-identity` | `tenant-id`, `client-id`, and `federated-token-path` (required) | Uses AKS workload identity. For example, `federated-token-path = ${?AZURE_FEDERATED_TOKEN_FILE}`. The token file is read again for each token request. |
-| `client-certificate` | `tenant-id`, `client-id`, `keystore-path` (required), `keystore-password`, and `keystore-type` | Uses an application registration with a certificate. The PKCS12 keystore contains the client certificate and its private key. |
-| `client-secret` | `tenant-id`, `client-id`, and `client-secret` (required) | Uses an application registration with a client secret. For example, `client-secret = ${?AZURE_CLIENT_SECRET}`. |
+| `managed-identity` | `client-id` (optional, for a user-assigned identity) | Azure VM or VM scale set, through IMDS. Recommended on Azure because no secret is stored. |
+| `workload-identity` | `tenant-id`, `client-id`, and `federated-token-path` (required) | AKS workload identity. For example, `federated-token-path = ${?AZURE_FEDERATED_TOKEN_FILE}`. The token file is read again for each token request. |
+| `client-certificate` | `tenant-id`, `client-id`, `keystore-path` (required), `keystore-password`, and `keystore-type` | An application registration with a certificate. The PKCS12 keystore contains the client certificate and its private key. |
+| `client-secret` | `tenant-id`, `client-id`, and `client-secret` (required) | An application registration with a client secret. For example, `client-secret = ${?AZURE_CLIENT_SECRET}`. |
 
 You can change `authority-host` (default `https://login.microsoftonline.com`) for sovereign clouds. The Key Vault token audience is derived from `url` (for example, `vault.azure.net`, `vault.azure.cn`, or `vault.usgovcloudapi.net`).
 
@@ -521,7 +520,7 @@ You can change `authority-host` (default `https://login.microsoftonline.com`) fo
 
 #### Key and Fields
 
-* **Key**: `<secret-name>` for the latest version, or `<secret-name>/<version>` for a specific version. Secret names can contain letters, digits, and hyphens (`-`). Versions must contain 32 hexadecimal characters.
+* **Key**: `<secret-name>` for the latest version or `<secret-name>/<version>` for a specific version. Names can contain letters, digits, and hyphens (`-`). Versions must be 32 hexadecimal characters.
 * **Fields**: If the secret value is a JSON object, its top-level keys are returned as fields. Any other value is returned as a single field named **`value`**.
 
 #### Setup on the Azure Side
