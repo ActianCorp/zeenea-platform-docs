@@ -231,9 +231,6 @@ Grant the IAM permission `secretsmanager:GetSecretValue` on the secrets. If the 
 
 `provider = "cyberark-credential-provider"`
 
-!!! warning "Preview"
-    This secret manager provider is in **Preview**.
-
 Calls the CyberArk Credential Provider (CP) agent installed on the scanner host through its `clipasswordsdk` command line. The scanner does not store CyberArk credentials. The agent authenticates the application using the AppID rules defined in CyberArk.
 
 #### Configuration
@@ -295,9 +292,6 @@ Ask the CyberArk administrator to configure the following:
 ### CyberArk Central Credential Provider <span class="preview-tag">Preview</span>
 
 `provider = "cyberark-central-credential-provider"`
-
-!!! warning "Preview"
-    This secret manager provider is in **Preview**.
     
 Calls the CyberArk Central Credential Provider (CCP) web service over HTTPS, authenticated by a client certificate (mTLS). No agent is required on the scanner host.
 
@@ -475,9 +469,6 @@ To follow the principle of least privilege, grant the role on each secret rather
 ### Azure Key Vault <span class="preview-tag">Preview</span>
 
 `provider = "azure-key-vault"`
-
-!!! warning "Preview"
-    This secret manager provider is in **Preview**.
 
 Reads secrets from Azure Key Vault through its REST API.
 
