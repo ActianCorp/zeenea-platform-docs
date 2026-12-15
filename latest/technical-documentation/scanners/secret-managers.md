@@ -96,12 +96,6 @@ Use the following table to compare the supported providers:
 | `gcp-secret-manager` | Google Cloud Secret Manager | Service account key or the metadata server (GCE, GKE, Cloud Run) | HTTPS to Google Cloud | Scanner running on GCP |
 | `azure-key-vault` **(Preview)** | Azure Key Vault (secrets) | Client secret, client certificate, managed identity, or AKS workload identity | HTTPS to Azure | Scanner running on Azure |
 
-!!! tip "Recommended Authentication Methods"
-    Prefer an authentication method that does not store long-lived secrets on the scanner host. Examples include the CyberArk CP agent, the GCP metadata server, Azure managed identities or workload identities, AWS instance roles, and Vault Kubernetes authentication.
-
-!!! warning "Preview"
-    `cyberark-credential-provider`, `cyberark-central-credential-provider`, and `azure-key-vault` are in **Preview**.  The `kubernetes` and `cert` authentication methods for `hashicorp-vault`, and the `metadata` authentication method for `gcp-secret-manager`, are also in **Preview**. Validate these capabilities in a test environment before using them in production, and report any issues to support.
-
 ### Common Settings for HTTP Providers
 
 The following settings apply to `cyberark-central-credential-provider`, `hashicorp-vault`, `gcp-secret-manager`, and `azure-key-vault`.
