@@ -14,10 +14,101 @@
   var TARGET = "fr";
   var scriptRequested = false;
 
+  // Technical terms and product names kept in English (case-sensitive, matched as whole words/phrases).
+  // Edit this list to add or remove terms.
+  var KEEP_TERMS = [
+    // Applications and product names
+    "Actian Data Intelligence Platform", "Actian Data Observability", "Actian MCP Server",
+    "Actian Chrome Extension", "Data Contract Builder (DCB)", "Data Contract Builder", "Data Intelligence Platform",
+    "Actian", "Zeenea", "Studio", "Explorer", "DCB", "MCP",
+    // Protocols, formats and third-party technologies
+    "GraphQL", "REST", "API", "SCIM", "OAuth", "JDBC", "ODCS", "YAML", "JSON", "CSV", "Docker", "Kubernetes"
+  ];
+  var KEEP_RE = new RegExp(
+    "(^|[^\\w])(" +
+      KEEP_TERMS.slice().sort(function (a, b) { return b.length - a.length; })
+        .map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") +
+    ")(?![\\w])", "g");
+
+  // Wrap listed terms in <span class="notranslate"> so Google leaves them as-is.
+  function keepTerms(root) {
+    var skip = "pre, code, kbd, script, style, .notranslate, .term-keep, .md-search, textarea, input";
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue || !n.parentElement || n.parentElement.closest(skip)) return NodeFilter.FILTER_REJECT;
+        KEEP_RE.lastIndex = 0;
+        return KEEP_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var text = n.nodeValue, frag = document.createDocumentFragment(), last = 0, m;
+      KEEP_RE.lastIndex = 0;
+      while ((m = KEEP_RE.exec(text))) {
+        var start = m.index + m[1].length, end = start + m[2].length;
+        // Google drops whitespace next to protected spans, so keep it inside the span.
+        var pre = /\s$/.test(text.slice(last, start)) ? " " : "";
+        var post = /^\s/.test(text.slice(end)) ? " " : "";
+        frag.appendChild(document.createTextNode(text.slice(last, start - pre.length)));
+        var sp = document.createElement("span");
+        sp.className = "notranslate term-keep";
+        sp.setAttribute("translate", "no");
+        sp.textContent = pre + m[2] + post;
+        frag.appendChild(sp);
+        last = end + post.length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
+  // Google trims the space next to a protected span (e.g. "(DCB)permet"). After it has translated,
+  // restore a single space between a protected term and the adjacent translated text.
+  var BLOCK = "p, li, td, th, h1, h2, h3, h4, h5, h6, a, label, summary, figcaption, dt, dd";
+  function repairSpaces() {
+    document.querySelectorAll(".term-keep").forEach(function (el) {
+      var block = el.closest(BLOCK);
+      if (!block) return;
+      var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      var own = el.textContent;
+      // text right after the term
+      w.currentNode = el.lastChild || el;
+      var next = w.nextNode();
+      while (next && next.nodeValue === "") next = w.nextNode(); // Google leaves empty text nodes
+      if (next && !/\s$/.test(own) && /^[^\s)\]}.,;:!?\u00bb"'\/-]/.test(next.nodeValue)) {
+        next.nodeValue = " " + next.nodeValue;
+      }
+      // text right before the term
+      w.currentNode = el.firstChild || el;
+      var prev = w.previousNode();
+      while (prev && prev.nodeValue === "") prev = w.previousNode();
+      if (prev && !/^\s/.test(own) && /[^\s(\[{\u00ab"'\/-]$/.test(prev.nodeValue)) {
+        prev.nodeValue = prev.nodeValue + " ";
+      }
+    });
+  }
+
+  var repairTimer = null;
+  function watchTranslation() {
+    if (watchTranslation.on) return;
+    watchTranslation.on = true;
+    new MutationObserver(function () {
+      clearTimeout(repairTimer);
+      repairTimer = setTimeout(repairSpaces, 400); // debounce: run once the translation settles
+    }).observe(document.querySelector(".md-container") || document.body,
+               { childList: true, subtree: true, characterData: true });
+  }
+
   // Elements that must never be translated (code samples, commands, keys, diagrams).
   var NO_TRANSLATE = "pre, code, kbd, .highlight, .mermaid, .md-logo, .md-header__title, [data-search-exclude]";
 
   function markNoTranslate() {
+    if (isFrench()) {
+      ["md-content", "md-sidebar", "md-tabs"].forEach(function (c) {
+        document.querySelectorAll("." + c).forEach(keepTerms);
+      });
+    }
     document.querySelectorAll(NO_TRANSLATE).forEach(function (el) {
       el.classList.add("notranslate");
       el.setAttribute("translate", "no");
@@ -158,6 +249,7 @@
     if (isFrench()) {
       setCookie();
       loadGoogle();
+      watchTranslation();
       showNotice(true);
     }
   });
