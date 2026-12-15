@@ -90,11 +90,11 @@ Use the following table to compare the supported providers:
 | --- | --- | --- | --- | --- |
 | `file` | Local HOCON file | File permissions | None | Testing or when an external tool writes the file |
 | `aws-secrets-manager` | AWS Secrets Manager | Access key, AWS profile, or the default AWS credential chain (for example, instance role) | AWS API | Scanner running on AWS |
-| `cyberark-credential-provider` **(Preview)** | CyberArk vault through the local **Credential Provider (CP)** agent | The agent's AppID rules (machine, OS user, and path); no credentials are stored in the scanner | None (local CLI) | CyberArk with a CP agent installed on the scanner host |
-| `cyberark-central-credential-provider` **(Preview)** | CyberArk vault through the **Central Credential Provider (CCP)** REST API | Client certificate (mTLS) | HTTPS to CCP | CyberArk without a local agent |
+| `cyberark-credential-provider` <span class="preview-tag">Preview</span> | CyberArk vault through the local **Credential Provider (CP)** agent | The agent's AppID rules (machine, OS user, and path); no credentials are stored in the scanner | None (local CLI) | CyberArk with a CP agent installed on the scanner host |
+| `cyberark-central-credential-provider` <span class="preview-tag">Preview</span> | CyberArk vault through the **Central Credential Provider (CCP)** REST API | Client certificate (mTLS) | HTTPS to CCP | CyberArk without a local agent |
 | `hashicorp-vault` | HashiCorp Vault or OpenBao (KV v1/v2) | Token, AppRole, Kubernetes, or TLS certificate | HTTPS to Vault | HashiCorp Vault or OpenBao users |
 | `gcp-secret-manager` | Google Cloud Secret Manager | Service account key or the metadata server (GCE, GKE, Cloud Run) | HTTPS to Google Cloud | Scanner running on GCP |
-| `azure-key-vault` **(Preview)** | Azure Key Vault (secrets) | Client secret, client certificate, managed identity, or AKS workload identity | HTTPS to Azure | Scanner running on Azure |
+| `azure-key-vault` <span class="preview-tag">Preview</span> | Azure Key Vault (secrets) | Client secret, client certificate, managed identity, or AKS workload identity | HTTPS to Azure | Scanner running on Azure |
 
 ### Common Settings for HTTP Providers
 
@@ -227,7 +227,7 @@ On AWS, we recommend using an instance role or a pod role.
 
 Grant the IAM permission `secretsmanager:GetSecretValue` on the secrets. If the secrets are encrypted with a customer-managed KMS key, also grant `kms:Decrypt`.
 
-### CyberArk Credential Provider (_Preview_)
+### CyberArk Credential Provider <span class="preview-tag">Preview</span>
 
 `provider = "cyberark-credential-provider"`
 
@@ -292,7 +292,7 @@ Ask the CyberArk administrator to configure the following:
 * A dedicated safe or least-privilege membership for the accounts required by the scanner.
 * Monitoring of the retrieval audit for the scanner's AppID.
 
-### CyberArk Central Credential Provider (_Preview_)
+### CyberArk Central Credential Provider <span class="preview-tag">Preview</span>
 
 `provider = "cyberark-central-credential-provider"`
 
@@ -472,7 +472,7 @@ gcloud secrets add-iam-policy-binding zeenea-postgres \
 
 To follow the principle of least privilege, grant the role on each secret rather than on the entire project.
 
-### Azure Key Vault (_Preview_)
+### Azure Key Vault <span class="preview-tag">Preview</span>
 
 `provider = "azure-key-vault"`
 

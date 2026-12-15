@@ -1,0 +1,27 @@
+{#- Page content: Zensical's default plus the "View as Markdown" / RSS buttons and prev/next. -#}
+{# Zensical does not expose page.file; with use_directory_urls=false the source
+   name is the last URL segment with .html -> .md (scripts/postbuild.py copies the .md files). #}
+{% if page and page.url and not (page.meta and page.meta.hide) %}
+  {%- set raw_md_url = page.url | split('/') | last | replace('.html', '.md') -%}
+  <a href="{{ raw_md_url }}" class="md-raw-link" target="_blank" rel="noopener" title="View this page as plain text Markdown">
+    <span class="md-raw-link__icon">M&#x2193;</span>
+    <span class="md-raw-link__title">View as Markdown &#x2197;</span>
+  </a>
+  {# Release-notes pages are covered by the RSS feed. base_url keeps the path right on every host. #}
+  {% if "release-notes" in page.url %}
+    <a href="{{ base_url }}/feed_rss_updated.xml" class="md-raw-link md-rss-link" target="_blank" rel="noopener" title="Subscribe via RSS to updates on this page">
+      <span class="md-raw-link__icon">{% include ".icons/material/rss.svg" %}</span>
+      <span class="md-raw-link__title">Subscribe</span>
+    </a>
+  {% endif %}
+{% endif %}
+{% include "partials/actions.html" %}
+{% if "<h1" not in page.content %}
+  <h1 id="__skip">{{ page.title | d(config.site_name, true)}}</h1>
+{% endif %}
+{{ page.content }}
+{% include "partials/tags.html" %}
+{% include "partials/source-file.html" %}
+{% include "partials/feedback.html" %}
+{% include "partials/comments.html" %}
+{% include "partials/pagenav.html" %}

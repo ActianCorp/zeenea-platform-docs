@@ -1,8 +1,0 @@
-nav:
-    - configuring-templates.md
-    - studio-create-delete-custom-item.md
-    - studio-create-edit-delete-property.md
-    - studio-create-delete-responsibility.md
-    - studio-configure-glossary-model.md
-    - add-input-output-types.md
-    - custom-item-best-practices.md

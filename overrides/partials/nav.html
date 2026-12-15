@@ -1,0 +1,52 @@
+{#- Primary sidebar: Zensical's default, plus the section list on the landing page. -#}
+{#-
+  This file was automatically generated - do not edit
+-#}
+{% import "partials/nav-item.html" as item with context %}
+{% set class = "md-nav md-nav--primary" %}
+{% if "navigation.tabs" in features %}
+  {% set class = class ~ " md-nav--lifted" %}
+{% endif %}
+{% if "toc.integrate" in features %}
+  {% set class = class ~ " md-nav--integrated" %}
+{% endif %}
+<nav class="{{ class }}" aria-label="{{ lang.t('nav') }}" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}" title="{{ config.site_name | e }}" class="md-nav__button md-logo" aria-label="{{ config.site_name }}" data-md-component="logo">
+      {% include "partials/logo.html" %}
+    </a>
+    {{ config.site_name }}
+  </label>
+  {% if config.repo_url %}
+    <div class="md-nav__source">
+      {% include "partials/source.html" %}
+    </div>
+  {% endif %}
+  {% if page.url == "index.html" %}
+    {#- Landing page: Home is a tab with no children, so the sidebar would be empty.
+        List the four top-level sections here instead. Each links to the first page of
+        its section (same resolution rule as partials/tabs-item.html). -#}
+    <ul class="md-nav__list md-nav__list--landing" data-md-scrollfix>
+      {% for nav_item in nav.items %}
+        {% set _ = namespace(target = nav_item) %}
+        {% for _i in range(6) %}
+          {% if _.target.children %}
+            {% set _.target = _.target.children | first %}
+          {% endif %}
+        {% endfor %}
+        <li class="md-nav__item">
+          <a href="{{ _.target.url | url }}" class="md-nav__link{% if nav_item.active %} md-nav__link--active{% endif %}">
+            <span class="md-ellipsis">{{ nav_item.title }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+  <ul class="md-nav__list" data-md-scrollfix>
+    {% for nav_item in nav.items %}
+      {% set path = "__nav_" ~ loop.index %}
+      {{ item.render(nav_item, path, 1) }}
+    {% endfor %}
+  </ul>
+  {% endif %}
+</nav>

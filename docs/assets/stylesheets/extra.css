@@ -1,0 +1,103 @@
+/* Site-specific additions on top of Zensical's modern theme.
+   Keep this file small: theming comes from zensical.toml (palette/features). */
+
+/* Previous / next links at the end of the content column (partials/pagenav.html).
+   No box: a divider line, small uppercase label, blue title, arrow on the outer edge. */
+.md-pagenav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 2rem; padding: 0.75rem 0; border-top: 1px solid var(--md-default-fg-color--lightest); }
+.md-typeset a.md-pagenav__link { display: flex; align-items: center; gap: 0.5rem; max-width: 48%; padding: 0; border: 0; background: none; text-decoration: none; color: var(--md-default-fg-color); transition: color 0.15s; }
+.md-typeset a.md-pagenav__link:hover { color: var(--md-typeset-a-color); }
+.md-pagenav__link--next { margin-left: auto; text-align: left; }
+.md-pagenav__text { display: flex; flex-direction: column; min-width: 0; }
+.md-pagenav__direction { font-size: 0.64rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--md-default-fg-color--light); }
+.md-pagenav__title { font-weight: 400; color: #238ffb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-md-color-scheme="slate"] .md-pagenav__title { color: #60a5fa; }
+.md-pagenav__icon svg { width: 1.2rem; height: 1.2rem; fill: var(--md-default-fg-color--light); }
+
+/* "View as Markdown" / "Subscribe" buttons (partials/content.html) */
+.md-raw-link {
+  display: inline-flex; align-items: center; gap: 0.4em; float: right;
+  margin: 0 0 0.5rem 0.5rem; padding: 0.25em 0.6em;
+  font-size: 0.65rem; white-space: nowrap; text-decoration: none !important;
+  color: var(--md-default-fg-color) !important;
+  border: 1px solid var(--md-default-fg-color--lightest); border-radius: 0.4rem;
+  transition: border-color 0.15s;
+}
+.md-raw-link:hover { border-color: var(--md-accent-fg-color); }
+.md-raw-link__icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5em; height: 1.5em; border-radius: 0.2rem;
+  background: var(--md-default-fg-color); color: var(--md-default-bg-color);
+  font-size: 0.55rem; font-weight: 700; line-height: 1;
+}
+.md-raw-link__icon svg { width: 1em; height: 1em; fill: currentColor; }
+
+/* Status icons used in tables, e.g. :material-check-circle:{ .green } */
+.md-typeset .twemoji.green { color: #22863a; }
+.md-typeset .twemoji.red   { color: #d73a49; }
+.md-typeset .twemoji.amber { color: #ffbf00; }
+[data-md-color-scheme="slate"] .md-typeset .twemoji.green { color: #8ddb8c; }
+[data-md-color-scheme="slate"] .md-typeset .twemoji.red   { color: #f97583; }
+[data-md-color-scheme="slate"] .md-typeset .twemoji.amber { color: #ffd54f; }
+
+/* The Actian logo has a dark wordmark: render it white on the dark scheme. */
+[data-md-color-scheme="slate"] .md-header__button.md-logo img,
+[data-md-color-scheme="slate"] .md-header__button.md-logo svg,
+[data-md-color-scheme="slate"] .md-nav__button.md-logo img {
+  filter: brightness(0) invert(1);
+}
+
+/* Support link: filled Actian-blue pill, text only (no icon). */
+.md-header__source { width: auto; }
+.md-source__icon { display: none; }
+.md-header .md-source {
+  display: inline-flex; align-items: center; width: auto; height: auto;
+  padding: 0.4rem 1.1rem; margin-left: 0.5rem;
+  background: #238ffb; color: #fff;
+  border-radius: 2rem; font-size: 0.7rem; font-weight: 700; line-height: 1.4;
+  transition: background 0.15s;
+}
+.md-header .md-source:hover,
+.md-header .md-source:focus { background: #1a7de0; color: #fff; opacity: 1; }
+[dir] .md-header .md-source .md-source__repository {
+  margin: 0; padding: 0; width: auto; max-width: none; overflow: visible;
+  color: inherit; font-weight: inherit;
+}
+
+
+/* Landing page sidebar: the four top-level sections (partials/nav.html).
+   Zensical's tabbed ("lifted") nav hides top-level items; show these ones. */
+.md-nav--lifted > .md-nav__list.md-nav__list--landing > .md-nav__item { display: block; }
+.md-nav--lifted > .md-nav__list.md-nav__list--landing > .md-nav__item > .md-nav__link { display: flex; }
+
+/* Header site title: Actian accent blue (light) / lighter blue (dark), as on the previous site. */
+.md-header__title,
+.md-header__topic { color: #238ffb; }
+[data-md-color-scheme="slate"] .md-header__title,
+[data-md-color-scheme="slate"] .md-header__topic { color: #60a5fa; }
+
+/* Inline status tags for pre-release features.
+   Usage:  <span class="preview-tag">Preview</span>   <span class="beta-tag">Beta</span>
+   (text is upper-cased by the style, so write it in normal case). */
+.preview-tag,
+.beta-tag {
+  display: inline-block;
+  padding: 0.05em 0.5em;
+  margin: 0 0.15em;
+  border: 1px solid #f0c75e;
+  border-radius: 0.35em;
+  background: #fbe9a9;
+  color: #6b4a00;
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+[data-md-color-scheme="slate"] .preview-tag,
+[data-md-color-scheme="slate"] .beta-tag {
+  border-color: #8a6a14;
+  background: #4a3a0c;
+  color: #ffd866;
+}

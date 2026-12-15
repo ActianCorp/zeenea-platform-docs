@@ -1,7 +1,0 @@
-nav:
-    - Scanners: scanners
-    - Connectors: connectors
-    - Authentication: authentication
-    - API: api
-    - Actian Data Intelligence Reference Architecture: reference-architecture.md
-    - Security Flaws Management Policy: security-flaws-management.md

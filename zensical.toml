@@ -1,0 +1,672 @@
+# Actian Data Intelligence Platform documentation - Zensical configuration.
+# Reference: https://zensical.org/docs/
+#
+# Build:    zensical build --clean && python scripts/postbuild.py
+# Preview:  zensical serve            (http://localhost:8000)
+#
+# Navigation lives in `nav` below (edit it by hand when adding/moving pages).
+# scripts/postbuild.py adds what Zensical does not generate itself: release-notes
+# RSS/JSON feeds, raw .md copies, per-page meta descriptions and "last updated" dates.
+
+[project]
+site_name = "Actian Data Intelligence Platform"
+site_description = "Democratize data access and accelerate data-driven initiatives!"
+site_author = "Actian"
+site_url = "https://docs.actian.com/data-intelligence-platform/"
+copyright = "Copyright &copy; 2026, Actian"
+docs_dir = "docs"
+site_dir = "site"
+use_directory_urls = false
+
+repo_url = "https://support.actian.com/csm?id=csm_index"
+repo_name = "Support"
+
+extra_css = [
+  "assets/stylesheets/extra.css",
+  "assets/stylesheets/minichat.css",
+]
+
+extra_javascript = [
+  # marked.min.js (used by the mini chat) is already loaded by overrides/partials/integrations/analytics.html
+  "assets/javascripts/extra.js",
+  { path = "assets/javascripts/smartcat.js", defer = true },
+  { path = "assets/javascripts/minichat.js", defer = true },
+]
+
+nav = [
+    { "Home" = "index.md" },
+    { "Getting Started" = [
+        "getting-started/supported-browsers.md",
+        "getting-started/copyright.md",
+        "getting-started/user-interface-rebrand-guide.md",
+        "getting-started/definitions.md",
+        { "Your First Steps" = [
+            "getting-started/your-first-step/superadmin.md",
+            "getting-started/your-first-step/data-steward.md",
+            "getting-started/your-first-step/data-explorer.md",
+        ] },
+    ] },
+    { "Features & Applications" = [
+        { "Administration" = [
+            "features-applications/administration/managing-users.md",
+            "features-applications/administration/managing-groups.md",
+            "features-applications/administration/managing-agents.md",
+            "features-applications/administration/managing-catalogs.md",
+            "features-applications/administration/managing-scanners.md",
+            "features-applications/administration/managing-connections.md",
+            "features-applications/administration/managing-api-keys.md",
+            "features-applications/administration/managing-notifications.md",
+            "features-applications/administration/maintenance-mode.md",
+        ] },
+        { "Studio" = [
+            "features-applications/studio/studio-overview.md",
+            { "Catalog Design" = [
+                "features-applications/studio/catalog-design/configuring-templates.md",
+                "features-applications/studio/catalog-design/studio-create-delete-custom-item.md",
+                "features-applications/studio/catalog-design/studio-create-edit-delete-property.md",
+                "features-applications/studio/catalog-design/studio-create-delete-responsibility.md",
+                "features-applications/studio/catalog-design/studio-configure-glossary-model.md",
+                "features-applications/studio/catalog-design/add-input-output-types.md",
+                "features-applications/studio/catalog-design/custom-item-best-practices.md",
+            ] },
+            { "Stewardship" = [
+                "features-applications/studio/stewardship/data-steward.md",
+                "features-applications/studio/stewardship/dashboard-widgets.md",
+                "features-applications/studio/stewardship/studio-search.md",
+                "features-applications/studio/stewardship/importing-datasets-or-visualizations.md",
+                "features-applications/studio/stewardship/item-documentation.md",
+                "features-applications/studio/stewardship/studio-create-delete-item.md",
+                "features-applications/studio/stewardship/studio-create-delete-data-process.md",
+                "features-applications/studio/stewardship/studio-create-edit-delete-topic.md",
+                "features-applications/studio/stewardship/watchlist.md",
+                "features-applications/studio/stewardship/editing-items-in-bulk.md",
+                "features-applications/studio/stewardship/add-remove-item-contacts.md",
+                "features-applications/studio/stewardship/curators.md",
+                "features-applications/studio/stewardship/identification-keys.md",
+                "features-applications/studio/stewardship/understanding-keys.md",
+                "features-applications/studio/stewardship/doc-completion-level.md",
+                "features-applications/studio/stewardship/studio-search-export.md",
+                "features-applications/studio/stewardship/studio-import.md",
+                "features-applications/studio/stewardship/identifying-orphan-datasets.md",
+                "features-applications/studio/stewardship/personal-data.md",
+                "features-applications/studio/stewardship/notifications.md",
+                "features-applications/studio/stewardship/discussion-threads.md",
+                "features-applications/studio/stewardship/data-catalog-item-updates.md",
+            ] },
+            "features-applications/studio/analytics-dashboard.md",
+        ] },
+        { "Explorer" = [
+            "features-applications/explorer/explorer-overview.md",
+            "features-applications/explorer/explorer-search.md",
+            "features-applications/explorer/searching-topics.md",
+            "features-applications/explorer/ask-ai.md",
+            "features-applications/explorer/item-details-pages.md",
+            "features-applications/explorer/favorite-items.md",
+            "features-applications/explorer/submit-suggestion.md",
+            "features-applications/explorer/explorer-export-search-results.md",
+        ] },
+        { "Data Contract Builder (DCB)" = [
+            "features-applications/data-contract-builder/README.md",
+            "features-applications/data-contract-builder/data-contract-builder-access-permissions.md",
+            "features-applications/data-contract-builder/data-contract-builder-create-manage-contracts.md",
+            "features-applications/data-contract-builder/data-contract-builder-manage-contributors.md",
+            "features-applications/data-contract-builder/data-contract-builder-suggestions-and-collaboration.md",
+            "features-applications/data-contract-builder/data-contract-builder-validate-activate.md",
+            "features-applications/data-contract-builder/data-contract-builder-manage-versions.md",
+            "features-applications/data-contract-builder/data-contract-builder-copy-download-yaml.md",
+            "features-applications/data-contract-builder/data-contract-builder-yaml-watchlist.md",
+            "features-applications/data-contract-builder/data-contract-builder-odcs-support.md",
+            "features-applications/data-contract-builder/data-contract-builder-troubleshooting.md",
+        ] },
+        { "Cross-Application Features" = [
+            "features-applications/cross-application-features/access-requests.md",
+            "features-applications/cross-application-features/data-lineage.md",
+            "features-applications/cross-application-features/data-product.md",
+            "features-applications/cross-application-features/data-profiling.md",
+            "features-applications/cross-application-features/data-sampling.md",
+            "features-applications/cross-application-features/glossary-hierarchy.md",
+            "features-applications/cross-application-features/item-attachments.md",
+            "features-applications/cross-application-features/item-lifecycle-policies.md",
+            "features-applications/cross-application-features/microsoft-teams.md",
+            { "Synchronization with a Data Quality Management Tool" = [
+                "features-applications/cross-application-features/data-quality-synchronization/README.md",
+                "features-applications/cross-application-features/data-quality-synchronization/observability-integration.md",
+            ] },
+            "features-applications/cross-application-features/view-360-diagram.md",
+            "features-applications/cross-application-features/query-language.md",
+        ] },
+        { "Actian Chrome Extension" = "features-applications/chrome-extension.md" },
+        { "Actian MCP Server" = [
+            "features-applications/actian-mcp-server/amcp-overview.md",
+            "features-applications/actian-mcp-server/amcp-remote-authentication.md",
+            "features-applications/actian-mcp-server/amcp-claude.md",
+        ] },
+        { "Federated Catalog" = [
+            "features-applications/federated-catalog/federated-catalog-intro.md",
+            "features-applications/federated-catalog/federated-catalog-building.md",
+            "features-applications/federated-catalog/searching-federated-catalog.md",
+        ] },
+        { "White-Labeling" = "features-applications/white-labeling.md" },
+    ] },
+    { "Technical Documentation" = [
+        { "Scanners" = [
+            "technical-documentation/scanners/scanner-release-notes.md",
+            "technical-documentation/scanners/scanner-setup.md",
+            "technical-documentation/scanners/scanner-docker.md",
+            "technical-documentation/scanners/secret-managers.md",
+            "technical-documentation/scanners/filters.md",
+            "technical-documentation/scanners/universal-filters.md",
+            "technical-documentation/scanners/configure-hook.md",
+            "technical-documentation/scanners/silwood-safyr.md",
+            "technical-documentation/scanners/troubleshooting.md",
+        ] },
+        { "Connectors" = [
+            "technical-documentation/connectors/dataset-detection.md",
+            { "Connector Downloads" = "technical-documentation/connectors/connectors-list.md" },
+            "technical-documentation/connectors/connectors-install-as-plugin.md",
+            "technical-documentation/connectors/building-custom-connectors-with-public-sdk.md",
+            "technical-documentation/connectors/externalizing-external-connectors.md",
+            { "Public SDK Connectors (Recommended)" = [
+                { "Google Dataplex (V2)" = [
+                    { "Google Dataplex (V2) Guide" = "technical-documentation/connectors/google-dataplex-v2/google-dataplex-v2.md" },
+                    { "Google Dataplex (V2) Release Notes" = "technical-documentation/connectors/google-dataplex-v2/google-dataplex-v2-release-notes.md" },
+                ] },
+                { "Microsoft Fabric" = [
+                    { "Microsoft Fabric Guide" = "technical-documentation/connectors/ms-fabric/ms-fabric.md" },
+                    { "Microsoft Fabric Release Notes" = "technical-documentation/connectors/ms-fabric/ms-fabric-release-notes.md" },
+                ] },
+                { "Power BI Online (V2)" = [
+                    { "Power BI Online (V2) Guide" = "technical-documentation/connectors/powerbi-saas-v2/powerbi-saas-v2.md" },
+                    { "Power BI Online (V2) Release Notes" = "technical-documentation/connectors/powerbi-saas-v2/powerbi-saas-v2-release-notes.md" },
+                ] },
+                { "Tableau (V2)" = [
+                    { "Tableau (V2) Guide" = "technical-documentation/connectors/tableau-v2/tableau-v2.md" },
+                    { "Tableau (V2) Release Notes" = "technical-documentation/connectors/tableau-v2/tableau-v2-release-notes.md" },
+                ] },
+                { "Tibco Spotfire (V2)" = [
+                    { "Tibco Spotfire (V2) Guide" = "technical-documentation/connectors/tibco-spotfire-v2/tibco-spotfire-v2.md" },
+                    { "Tibco Spotfire (V2) Release Notes" = "technical-documentation/connectors/tibco-spotfire-v2/tibco-spotfire-v2-release-notes.md" },
+                ] },
+            ] },
+            { "Private SDK Connectors (Legacy)" = [
+                { "Actian DataConnect" = [
+                    { "Actian DataConnect Guide" = "technical-documentation/connectors/actian-dataconnect/actian-dataconnect.md" },
+                    { "Actian DataConnect Release Notes" = "technical-documentation/connectors/actian-dataconnect/actian-dataconnect-release-notes.md" },
+                ] },
+                { "Actian Informix" = [
+                    { "Actian Informix Guide" = "technical-documentation/connectors/actian-informix/actian-informix.md" },
+                    { "Actian Informix Release Notes" = "technical-documentation/connectors/actian-informix/actian-informix-release-notes.md" },
+                ] },
+                { "Actian Ingres" = [
+                    { "Actian Ingres Guide" = "technical-documentation/connectors/actian-ingres/actian-ingres.md" },
+                    { "Actian Ingres Release Notes" = "technical-documentation/connectors/actian-ingres/actian-ingres-release-notes.md" },
+                ] },
+                { "Actian Zen" = [
+                    { "Actian Zen Guide" = "technical-documentation/connectors/actian-zen/actian-zen.md" },
+                    { "Actian Zen Release Notes" = "technical-documentation/connectors/actian-zen/actian-zen-release-notes.md" },
+                ] },
+                { "Agile Data Engine (Solita)" = [
+                    { "Agile Data Engine (Solita) Guide" = "technical-documentation/connectors/agile-data-engine-solita/agile-data-engine-solita.md" },
+                    { "Agile Data Engine (Solita) Release Notes" = "technical-documentation/connectors/agile-data-engine-solita/agile-data-engine-solita-release-notes.md" },
+                ] },
+                { "Aliyun DataWorks MaxCompute" = [
+                    { "Aliyun DataWorks MaxCompute Guide" = "technical-documentation/connectors/aliyun-dataworks-maxcompute/aliyun-dataworks-maxcompute.md" },
+                    { "Aliyun DataWorks MaxCompute Release Notes" = "technical-documentation/connectors/aliyun-dataworks-maxcompute/aliyun-dataworks-maxcompute-release-notes.md" },
+                ] },
+                { "Amazon S3" = [
+                    { "Amazon S3 Guide" = "technical-documentation/connectors/amazon-s3/amazon-s3.md" },
+                    { "Amazon S3 Release Notes" = "technical-documentation/connectors/amazon-s3/amazon-s3-release-notes.md" },
+                ] },
+                { "Atlas" = [
+                    { "Atlas Guide" = "technical-documentation/connectors/atlas/atlas.md" },
+                    { "Atlas Release Notes" = "technical-documentation/connectors/atlas/atlas-release-notes.md" },
+                ] },
+                { "AWS Athena" = [
+                    { "Athena Guide" = "technical-documentation/connectors/aws-athena/aws-athena.md" },
+                    { "Athena Release Notes" = "technical-documentation/connectors/aws-athena/aws-athena-release-notes.md" },
+                ] },
+                { "AWS DynamoDB" = [
+                    { "DynamoDB Guide" = "technical-documentation/connectors/aws-dynamodb/aws-dynamodb.md" },
+                    { "DynamoDB Release Notes" = "technical-documentation/connectors/aws-dynamodb/aws-dynamodb-release-notes.md" },
+                ] },
+                { "AWS Glue (Data Catalog)" = [
+                    { "AWS Glue (Data Catalog) Guide" = "technical-documentation/connectors/aws-glue-data-catalog/aws-glue-data-catalog.md" },
+                    { "AWS Glue (Data Catalog) Release Notes" = "technical-documentation/connectors/aws-glue-data-catalog/aws-glue-data-catalog-release-notes.md" },
+                ] },
+                { "AWS Glue (ETL)" = [
+                    { "AWS Glue (ETL) Guide" = "technical-documentation/connectors/aws-glue-etl/aws-glue-etl.md" },
+                    { "AWS Glue (ETL) Release Notes" = "technical-documentation/connectors/aws-glue-etl/aws-glue-etl-release-notes.md" },
+                ] },
+                { "AWS Redshift" = [
+                    { "Redshift Guide" = "technical-documentation/connectors/aws-redshift/aws-redshift.md" },
+                    { "Redshift Release Notes" = "technical-documentation/connectors/aws-redshift/aws-redshift-release-notes.md" },
+                ] },
+                { "Azure Data Factory" = [
+                    { "Azure Data Factory Guide" = "technical-documentation/connectors/azure-data-factory/azure-data-factory.md" },
+                    { "Azure Data Factory Release Notes" = "technical-documentation/connectors/azure-data-factory/azure-data-factory-release-notes.md" },
+                ] },
+                { "Azure Data Lake" = [
+                    { "Azure Data Lake Guide" = "technical-documentation/connectors/azure-data-lake/azure-data-lake.md" },
+                    { "Azure Data Lake Release Notes" = "technical-documentation/connectors/azure-data-lake/azure-data-lake-release-notes.md" },
+                ] },
+                { "Azure Purview" = [
+                    { "Azure Purview Guide" = "technical-documentation/connectors/azure-purview/azure-purview.md" },
+                    { "Azure Purview Release Notes" = "technical-documentation/connectors/azure-purview/azure-purview-release-notes.md" },
+                ] },
+                { "Azure Synapse Analytics" = [
+                    { "Azure Synapse Analytics Guide" = "technical-documentation/connectors/azure-synapse/azure-synapse.md" },
+                    { "Azure Synapse Analytics Release Notes" = "technical-documentation/connectors/azure-synapse/azure-synapse-release-notes.md" },
+                ] },
+                { "Cassandra" = [
+                    { "Cassandra Guide" = "technical-documentation/connectors/cassandra/cassandra.md" },
+                    { "Cassandra Release Notes" = "technical-documentation/connectors/cassandra/cassandra-release-notes.md" },
+                ] },
+                { "Couchbase" = [
+                    { "Couchbase Guide" = "technical-documentation/connectors/couchbase/couchbase.md" },
+                    { "Couchbase Release Notes" = "technical-documentation/connectors/couchbase/couchbase-release-notes.md" },
+                ] },
+                { "Custom Item - CSV (Deprecated)" = "technical-documentation/connectors/custom-items-csv.md" },
+                { "Databricks Hive Metastore" = [
+                    { "Databricks Hive Metastore Guide" = "technical-documentation/connectors/databricks-hive-metastore/databricks-hive-metastore.md" },
+                    { "Databricks Hive Metastore Release Notes" = "technical-documentation/connectors/databricks-hive-metastore/databricks-hive-metastore-release-notes.md" },
+                ] },
+                { "Databricks Unity Catalog JDBC" = [
+                    { "Databricks Unity Catalog JDBC Guide" = "technical-documentation/connectors/databricks-unity-jdbc/databricks-unity-jdbc.md" },
+                    { "Databricks Unity Catalog JDBC Release Notes" = "technical-documentation/connectors/databricks-unity-jdbc/databricks-unity-jdbc-release-notes.md" },
+                ] },
+                { "Databricks Unity Catalog REST" = [
+                    { "Databricks Unity Catalog REST Guide" = "technical-documentation/connectors/databricks-unity-rest/databricks-unity-rest.md" },
+                    { "Databricks Unity Catalog REST Release Notes" = "technical-documentation/connectors/databricks-unity-rest/databricks-unity-rest-release-notes.md" },
+                ] },
+                { "Dataiku" = [
+                    { "Dataiku Guide" = "technical-documentation/connectors/dataiku/dataiku.md" },
+                    { "Dataiku Release Notes" = "technical-documentation/connectors/dataiku/dataiku-release-notes.md" },
+                ] },
+                { "DB2" = [
+                    { "DB2 Guide" = "technical-documentation/connectors/db2/db2.md" },
+                    { "DB2 Release Notes" = "technical-documentation/connectors/db2/db2-release-notes.md" },
+                ] },
+                { "DBT" = [
+                    { "DBT Guide" = "technical-documentation/connectors/dbt/dbt.md" },
+                    { "DBT Release Notes" = "technical-documentation/connectors/dbt/dbt-release-notes.md" },
+                ] },
+                { "DBT Cloud" = [
+                    { "DBT Cloud Guide" = "technical-documentation/connectors/dbt-cloud/dbt-cloud.md" },
+                    { "DBT Cloud Release Notes" = "technical-documentation/connectors/dbt-cloud/dbt-cloud-release-notes.md" },
+                ] },
+                { "Denodo" = [
+                    { "Denodo Guide" = "technical-documentation/connectors/denodo/denodo.md" },
+                    { "Denodo Release Notes" = "technical-documentation/connectors/denodo/denodo-release-notes.md" },
+                ] },
+                { "Dynamics AX" = [
+                    { "Dynamics AX Guide" = "technical-documentation/connectors/dynamics-ax/dynamics-ax.md" },
+                    { "Dynamics AX Release Notes" = "technical-documentation/connectors/dynamics-ax/dynamics-ax-release-notes.md" },
+                ] },
+                { "Dynamics 365 (Safyr)" = [
+                    { "Dynamics 365  (Safyr) Guide" = "technical-documentation/connectors/dynamics365/dynamics365.md" },
+                    { "Dynamics 365  (Safyr) Release Notes" = "technical-documentation/connectors/dynamics365/dynamics365-release-notes.md" },
+                ] },
+                { "Elasticsearch" = [
+                    { "Elasticsearch Guide" = "technical-documentation/connectors/elasticsearch/elasticsearch.md" },
+                    { "Elasticsearch Release Notes" = "technical-documentation/connectors/elasticsearch/elasticsearch-release-notes.md" },
+                ] },
+                { "Generic Dataset (Deprecated)" = "technical-documentation/connectors/generic-dataset.md" },
+                { "Generic JDBC" = [
+                    { "Generic JDBC Guide" = "technical-documentation/connectors/generic-jdbc/generic-jdbc.md" },
+                    { "Generic JDBC Release Notes" = "technical-documentation/connectors/generic-jdbc/generic-jdbc-release-notes.md" },
+                ] },
+                { "Generic Lineage (Deprecated)" = "technical-documentation/connectors/generic-lineage.md" },
+                { "Google BigQuery" = [
+                    { "BigQuery Guide" = "technical-documentation/connectors/google-bigquery/google-bigquery.md" },
+                    { "BigQuery Release Notes" = "technical-documentation/connectors/google-bigquery/google-bigquery-release-notes.md" },
+                ] },
+                { "Google Cloud Storage" = [
+                    { "Google Cloud Storage Guide" = "technical-documentation/connectors/google-cloud-storage/google-cloud-storage.md" },
+                    { "Google Cloud Storage Release Notes" = "technical-documentation/connectors/google-cloud-storage/google-cloud-storage-release-notes.md" },
+                ] },
+                { "Google Data Catalog" = [
+                    { "Google Data Catalog Guide" = "technical-documentation/connectors/google-data-catalog/google-data-catalog.md" },
+                    { "Google Data Catalog Release Notes" = "technical-documentation/connectors/google-data-catalog/google-data-catalog-release-notes.md" },
+                ] },
+                { "Google Data Lineage" = [
+                    { "Google Data Lineage Guide" = "technical-documentation/connectors/google-data-lineage/google-data-lineage.md" },
+                    { "Google Data Lineage Release Notes" = "technical-documentation/connectors/google-data-lineage/google-data-lineage-release-notes.md" },
+                ] },
+                { "Google Dataplex" = [
+                    { "Google Dataplex Guide" = "technical-documentation/connectors/google-dataplex/google-dataplex.md" },
+                    { "Google Dataplex Release Notes" = "technical-documentation/connectors/google-dataplex/google-dataplex-release-notes.md" },
+                ] },
+                { "Greenplum" = [
+                    { "Greenplum Guide" = "technical-documentation/connectors/greenplum/greenplum.md" },
+                    { "Greenplum Release Notes" = "technical-documentation/connectors/greenplum/greenplum-release-notes.md" },
+                ] },
+                { "HDFS" = [
+                    { "HDFS Guide" = "technical-documentation/connectors/hdfs/hdfs.md" },
+                    { "HDFS Release Notes" = "technical-documentation/connectors/hdfs/hdfs-release-notes.md" },
+                ] },
+                { "Hive" = [
+                    { "Hive Guide" = "technical-documentation/connectors/hive/hive.md" },
+                    { "Hive Release Notes" = "technical-documentation/connectors/hive/hive-release-notes.md" },
+                ] },
+                { "Impala" = [
+                    { "Impala Guide" = "technical-documentation/connectors/impala/impala.md" },
+                    { "Impala Release Notes" = "technical-documentation/connectors/impala/impala-release-notes.md" },
+                ] },
+                { "InfluxDB" = [
+                    { "InfluxDB Guide" = "technical-documentation/connectors/influxdb/influxdb.md" },
+                    { "InfluxDB Release Notes" = "technical-documentation/connectors/influxdb/influxdb-release-notes.md" },
+                ] },
+                { "Informatica Data Integration" = [
+                    { "Informatica Data Integration Guide" = "technical-documentation/connectors/informatica/informatica.md" },
+                    { "Informatica Data Integration Release Notes" = "technical-documentation/connectors/informatica/informatica-release-notes.md" },
+                ] },
+                { "Kafka" = [
+                    { "Kafka Guide" = "technical-documentation/connectors/kafka/kafka.md" },
+                    { "Kafka Release Notes" = "technical-documentation/connectors/kafka/kafka-release-notes.md" },
+                ] },
+                { "Local File System" = [
+                    { "Local File System Guide" = "technical-documentation/connectors/local-filesystem/local-filesystem.md" },
+                    { "Local File System Release Notes" = "technical-documentation/connectors/local-filesystem/local-filesystem-release-notes.md" },
+                ] },
+                { "Looker" = [
+                    { "Looker Guide" = "technical-documentation/connectors/looker/looker.md" },
+                    { "Looker Release Notes" = "technical-documentation/connectors/looker/looker-release-notes.md" },
+                ] },
+                { "MariaDB" = [
+                    { "MariaDB Guide" = "technical-documentation/connectors/mariadb/mariadb.md" },
+                    { "MariaDB Release Notes" = "technical-documentation/connectors/mariadb/mariadb-release-notes.md" },
+                ] },
+                { "Matillion" = [
+                    { "Matillion Guide" = "technical-documentation/connectors/matillion/matillion.md" },
+                    { "Matillion Release Notes" = "technical-documentation/connectors/matillion/matillion-release-notes.md" },
+                ] },
+                { "Matillion DPC" = [
+                    { "Matillion DPC Guide" = "technical-documentation/connectors/matillion-dpc/matillion-dpc.md" },
+                    { "Matillion DPC Release Notes" = "technical-documentation/connectors/matillion-dpc/matillion-dpc-release-notes.md" },
+                ] },
+                { "MicroStrategy" = [
+                    { "MicroStrategy Guide" = "technical-documentation/connectors/microstrategy/microstrategy.md" },
+                    { "MicroStrategy Release Notes" = "technical-documentation/connectors/microstrategy/microstrategy-release-notes.md" },
+                ] },
+                { "MongoDB" = [
+                    { "MongoDB Guide" = "technical-documentation/connectors/mongodb/mongodb.md" },
+                    { "MongoDB Release Notes" = "technical-documentation/connectors/mongodb/mongodb-release-notes.md" },
+                ] },
+                { "MySQL" = [
+                    { "MySQL Guide" = "technical-documentation/connectors/mysql/mysql.md" },
+                    { "MySQL Release Notes" = "technical-documentation/connectors/mysql/mysql-release-notes.md" },
+                ] },
+                { "Netezza" = [
+                    { "Netezza Guide" = "technical-documentation/connectors/netezza/netezza.md" },
+                    { "Netezza Release Notes" = "technical-documentation/connectors/netezza/netezza-release-notes.md" },
+                ] },
+                { "OpenAPI" = [
+                    { "OpenAPI Guide" = "technical-documentation/connectors/openapi/openapi.md" },
+                    { "OpenAPI Release Notes" = "technical-documentation/connectors/openapi/openapi-release-notes.md" },
+                ] },
+                { "Oracle" = [
+                    { "Oracle Guide" = "technical-documentation/connectors/oracle/oracle.md" },
+                    { "Oracle Release Notes" = "technical-documentation/connectors/oracle/oracle-release-notes.md" },
+                ] },
+                { "Oracle E-Business Suite (Safyr)" = [
+                    { "Oracle E-Business Suite (Safyr) Guide" = "technical-documentation/connectors/oracle-ebusiness-suite/oracle-ebusiness-suite.md" },
+                    { "Oracle E-Business Suite (Safyr) Release Notes" = "technical-documentation/connectors/oracle-ebusiness-suite/oracle-ebusiness-suite-release-notes.md" },
+                ] },
+                { "Oracle JD Edwards (Safyr)" = [
+                    { "Oracle JD Edwards (Safyr) Guide" = "technical-documentation/connectors/oracle-jd-edwards/oracle-jd-edwards.md" },
+                    { "Oracle JD Edwards (Safyr) Release Notes" = "technical-documentation/connectors/oracle-jd-edwards/oracle-jd-edwards-release-notes.md" },
+                ] },
+                { "Oracle PeopleSoft (Safyr)" = [
+                    { "Oracle PeopleSoft (Safyr) Guide" = "technical-documentation/connectors/oracle-peoplesoft/oracle-peoplesoft.md" },
+                    { "Oracle PeopleSoft (Safyr) Release Notes" = "technical-documentation/connectors/oracle-peoplesoft/oracle-peoplesoft-release-notes.md" },
+                ] },
+                { "Oracle Siebel (Safyr)" = [
+                    { "Oracle Siebel (Safyr) Guide" = "technical-documentation/connectors/oracle-siebel/oracle-siebel.md" },
+                    { "Oracle Siebel (Safyr) Release Notes" = "technical-documentation/connectors/oracle-siebel/oracle-siebel-release-notes.md" },
+                ] },
+                { "Palantir Foundry" = [
+                    { "Palantir Foundry Guide" = "technical-documentation/connectors/palantir/palantir.md" },
+                    { "Palantir Foundry Release Notes" = "technical-documentation/connectors/palantir/palantir-release-notes.md" },
+                ] },
+                { "PostgreSQL" = [
+                    { "PostgreSQL Guide" = "technical-documentation/connectors/postgresql/postgresql.md" },
+                    { "PostgreSQL Release Notes" = "technical-documentation/connectors/postgresql/postgresql-release-notes.md" },
+                ] },
+                { "Power BI Report Server" = [
+                    { "Power BI Report Server Guide" = "technical-documentation/connectors/powerbi-report-server/powerbi-report-server.md" },
+                    { "Power BI Report Server Release Notes" = "technical-documentation/connectors/powerbi-report-server/powerbi-report-server-release-notes.md" },
+                ] },
+                { "Power BI Online (Deprecated)" = "technical-documentation/connectors/powerbi-saas.md" },
+                { "Qlik Cloud" = [
+                    { "Qlik Cloud Guide" = "technical-documentation/connectors/qlik-cloud/qlik-cloud.md" },
+                    { "Qlik Cloud Release Notes" = "technical-documentation/connectors/qlik-cloud/qlik-cloud-release-notes.md" },
+                ] },
+                { "Qlik Sense" = [
+                    { "Qlik Sense Guide" = "technical-documentation/connectors/qlik-sense/qlik-sense.md" },
+                    { "Qlik Sense Release Notes" = "technical-documentation/connectors/qlik-sense/qlik-sense-release-notes.md" },
+                ] },
+                { "Salesforce" = [
+                    { "Salesforce Guide" = "technical-documentation/connectors/salesforce2/salesforce2.md" },
+                    { "Salesforce Release Notes" = "technical-documentation/connectors/salesforce2/salesforce2-release-notes.md" },
+                ] },
+                { "Salesforce (Safyr)" = [
+                    { "Salesforce (Safyr) Guide" = "technical-documentation/connectors/salesforce/salesforce.md" },
+                    { "Salesforce (Safyr) Release Notes" = "technical-documentation/connectors/salesforce/salesforce-release-notes.md" },
+                ] },
+                { "SAP Analytics Cloud" = [
+                    { "SAP Analytics Cloud Guide" = "technical-documentation/connectors/sap-analytics-cloud/sap-analytics-cloud.md" },
+                    { "SAP Analytics Cloud Release Notes" = "technical-documentation/connectors/sap-analytics-cloud/sap-analytics-cloud-release-notes.md" },
+                ] },
+                { "SAP BO" = [
+                    { "SAP BO Guide" = "technical-documentation/connectors/sap-bo/sap-bo.md" },
+                    { "SAP BO Release Notes" = "technical-documentation/connectors/sap-bo/sap-bo-release-notes.md" },
+                ] },
+                { "SAP BW (Safyr)" = [
+                    { "SAP BW (Safyr) Guide" = "technical-documentation/connectors/sap-bw-safyr/sap-bw-safyr.md" },
+                    { "SAP BW (Safyr) Release Notes" = "technical-documentation/connectors/sap-bw-safyr/sap-bw-safyr-release-notes.md" },
+                ] },
+                { "SAP BW (Bluetelligence)" = [
+                    { "SAP BW (Bluetelligence) Guide" = "technical-documentation/connectors/sap-bw-bluetelligence/sap-bw-bluetelligence.md" },
+                    { "SAP BW (Bluetelligence) Release Notes" = "technical-documentation/connectors/sap-bw-bluetelligence/sap-bw-bluetelligence-release-notes.md" },
+                ] },
+                { "SAP (Safyr)" = [
+                    { "SAP (Safyr) Guide" = "technical-documentation/connectors/sap-safyr/sap-safyr.md" },
+                    { "SAP (Safyr) Release Notes" = "technical-documentation/connectors/sap-safyr/sap-safyr-release-notes.md" },
+                ] },
+                { "SAS Data Integration" = [
+                    { "SAS Data Integration Guide" = "technical-documentation/connectors/sas-data-integration/sas-data-integration.md" },
+                    { "SAS Data Integration Release Notes" = "technical-documentation/connectors/sas-data-integration/sas-data-integration-release-notes.md" },
+                ] },
+                { "SAS Database" = [
+                    { "SAS Database Guide" = "technical-documentation/connectors/sas-db/sas-db.md" },
+                    { "SAS Database Release Notes" = "technical-documentation/connectors/sas-db/sas-db-release-notes.md" },
+                ] },
+                { "Snowflake" = [
+                    { "Snowflake Guide" = "technical-documentation/connectors/snowflake/snowflake.md" },
+                    { "Snowflake Release Notes" = "technical-documentation/connectors/snowflake/snowflake-release-notes.md" },
+                ] },
+                { "Splunk" = [
+                    { "Splunk Guide" = "technical-documentation/connectors/splunk/splunk.md" },
+                    { "Splunk Release Notes" = "technical-documentation/connectors/splunk/splunk-release-notes.md" },
+                ] },
+                { "SQL Server" = [
+                    { "SQL Server Guide" = "technical-documentation/connectors/sqlserver/sqlserver.md" },
+                    { "SQL Server Release Notes" = "technical-documentation/connectors/sqlserver/sqlserver-release-notes.md" },
+                ] },
+                { "SSAS" = [
+                    { "SSAS Guide" = "technical-documentation/connectors/ssas/ssas.md" },
+                    { "SSAS Release Notes" = "technical-documentation/connectors/ssas/ssas-release-notes.md" },
+                ] },
+                { "SSIS" = [
+                    { "SSIS Guide" = "technical-documentation/connectors/ssis/ssis.md" },
+                    { "SSIS Release Notes" = "technical-documentation/connectors/ssis/ssis-release-notes.md" },
+                ] },
+                { "SSRS" = [
+                    { "SSRS Guide" = "technical-documentation/connectors/ssrs/ssrs.md" },
+                    { "SSRS Release Notes" = "technical-documentation/connectors/ssrs/ssrs-release-notes.md" },
+                ] },
+                { "Sybase IQ" = [
+                    { "Sybase IQ Guide" = "technical-documentation/connectors/sybase-iq/sybase-iq.md" },
+                    { "Sybase IQ Release Notes" = "technical-documentation/connectors/sybase-iq/sybase-iq-release-notes.md" },
+                ] },
+                { "Tableau (Deprecated)" = "technical-documentation/connectors/tableau.md" },
+                { "Talend" = [
+                    { "Talend Guide" = "technical-documentation/connectors/talend/talend.md" },
+                    { "Talend Release Notes" = "technical-documentation/connectors/talend/talend-release-notes.md" },
+                ] },
+                { "Teradata" = [
+                    { "Teradata Guide" = "technical-documentation/connectors/teradata/teradata.md" },
+                    { "Teradata Release Notes" = "technical-documentation/connectors/teradata/teradata-release-notes.md" },
+                ] },
+                { "Tibco Data Virtualization" = [
+                    { "Tibco Data Virtualization Guide" = "technical-documentation/connectors/tibco-data-virtualization/tibco-data-virtualization.md" },
+                    { "Tibco Data Virtualization Release Notes" = "technical-documentation/connectors/tibco-data-virtualization/tibco-data-virtualization-release-notes.md" },
+                ] },
+                { "Tibco Spotfire (Deprecated)" = "technical-documentation/connectors/tibco-spotfire.md" },
+                { "Actian Data Intelligence Descriptor Format (ZDF)" = [
+                    { "Actian Data Intelligence Descriptor Format (ZDF) Guide" = "technical-documentation/connectors/zdf/zdf.md" },
+                    { "Actian Data Intelligence Descriptor Format (ZDF) Release Notes" = "technical-documentation/connectors/zdf/zdf-release-notes.md" },
+                ] },
+            ] },
+        ] },
+        { "Authentication" = [
+            "technical-documentation/authentication/auth0-integration.md",
+        ] },
+        { "API" = [
+            "technical-documentation/api/public-apis.md",
+            "technical-documentation/api/api-lifecycle.md",
+            "technical-documentation/api/catalog-api-v1.md",
+            "technical-documentation/api/catalog-api-v2.md",
+            "technical-documentation/api/graphql-api-v2-limitations.md",
+            "technical-documentation/api/catalog-design-api.md",
+            "technical-documentation/api/audit-trail-apis.md",
+            "technical-documentation/api/data-product-api.md",
+            "technical-documentation/api/item-attachments-api.md",
+            "technical-documentation/api/access-request-api.md",
+            "technical-documentation/api/scim-api.md",
+            "technical-documentation/api/scim-user-provisioning.md",
+            "technical-documentation/api/user-management-api.md",
+        ] },
+        { "Actian Data Intelligence Reference Architecture" = "technical-documentation/reference-architecture.md" },
+        { "Security Flaws Management Policy" = "technical-documentation/security-flaws-management.md" },
+    ] },
+]
+
+# ------------------------------------------------------------------ Theme
+[project.theme]
+variant = "modern"
+language = "en"
+custom_dir = "overrides"
+logo = "assets/img/logos/actian-logo.svg"
+favicon = "assets/img/logos/favicon.ico"
+features = [
+  "announce.dismiss",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.prune",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "search.share",
+  "search.suggest",
+]
+
+# Light / dark / follow the operating system.
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.theme.icon]
+repo = "material/lifebuoy"
+
+# ------------------------------------------------------------------ Extra
+[project.extra]
+# Version-less production base; scripts/postbuild.py builds feed URLs from it.
+rss_canonical_base_url = "https://docs.actian.com/data-intelligence-platform/"
+
+[project.extra.analytics]
+provider = "custom"            # partial: overrides/partials/integrations/analytics.html
+property = "G-NHC5CN295F"
+
+[project.extra.analytics.feedback]
+title = "Was this page helpful?"
+ratings = [
+  { icon = "material/thumb-up-outline", name = "This page was helpful", data = 1, note = "Thanks for your feedback!" },
+  { icon = "material/thumb-down-outline", name = "This page could be improved", data = 0, note = "Thanks for your feedback!" },
+]
+
+# ------------------------------------------------------------------ Plugins
+[project.plugins.search]
+# NB: compiled by the search worker with the JS `u` flag - no `\"` escape.
+separator = '[\s\-\.,:!=\[\]()"/]+|(?!\d)\.(?!\d)|\.(?!\d)|[0-9]+'
+
+[project.plugins.glightbox]       # click an image to zoom
+touchNavigation = true
+loop = false
+zoomable = true
+draggable = true
+
+# ------------------------------------------------------------------ Markdown
+[project.markdown_extensions.abbr]
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.footnotes]
+[project.markdown_extensions.md_in_html]
+
+[project.markdown_extensions.toc]
+permalink = true
+
+[project.markdown_extensions.pymdownx.betterem]
+[project.markdown_extensions.pymdownx.caret]
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.keys]
+[project.markdown_extensions.pymdownx.mark]
+# smartsymbols is intentionally NOT enabled: it rewrites (c) -> ©, +/- and 20th in existing content.
+[project.markdown_extensions.pymdownx.tilde]
+
+[project.markdown_extensions.pymdownx.emoji]
+emoji_generator = "zensical.extensions.emoji.to_svg"
+emoji_index = "zensical.extensions.emoji.twemoji"
+
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+line_spans = "__span"
+pygments_lang_class = true
+
+[project.markdown_extensions.pymdownx.superfences]
+custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true
+combine_header_slug = true
+
+[project.markdown_extensions.pymdownx.tasklist]
+custom_checkbox = true

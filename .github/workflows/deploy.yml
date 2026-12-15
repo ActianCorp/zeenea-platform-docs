@@ -1,13 +1,12 @@
-name: Deploy — GitHub Pages
+name: Deploy - GitHub Pages
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write   # needed for mike to push to gh-pages branch
+  contents: read
   pages: write
   id-token: write
 
@@ -17,30 +16,27 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # needed for git-revision-date-localized plugin and mike
+          fetch-depth: 0   # git history for "last updated" dates and feeds
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
           cache: pip
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt
+      - run: zensical build --clean
+      - run: python scripts/postbuild.py
 
-      - name: Configure Git for mike
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-
-      - name: Deploy with mike (latest alias)
-        run: |
-          mike deploy --push --update-aliases latest
-          mike set-default --push latest
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment

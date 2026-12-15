@@ -12,7 +12,7 @@ The latest scanner version is available for download from the platform administr
 **Enhancements**
 
 * Secret managers can now read and merge multiple secrets using the new `keys` list in the scanner configuration and connection files. The `key` setting is deprecated but remains supported. We recommend replacing it with `keys`. See [Secret Managers](secret-managers.md).
-* Azure Key Vault and CyberArk (CP and CCP) are now available as secret managers in **Preview**. See [Secret Managers](secret-managers.md#providers).
+* Azure Key Vault and CyberArk (CP and CCP) are now available as secret managers in <span class="preview-tag">Preview</span>. See [Secret Managers](secret-managers.md#providers).
 
 
 ## October 30, 2026 — Version 104

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{# Head extras: per-page robots directive and the social preview image. #}
+{% block extrahead %}
+  {% if page and page.meta and page.meta.robots %}
+    <meta name="robots" content="{{ page.meta.robots }}" />
+  {% else %}
+    <meta name="robots" content="index, follow" />
+  {% endif %}
+  <meta property="og:image" content="https://opensource.actian.com/digital-experience/site-thumbnail.png" />
+{% endblock %}
