@@ -80,15 +80,23 @@ pipeline {
             steps {
                 sh '''
                     python3 --version
+                    # Zensical requires Python 3.10 or newer - fail early with a clear message.
+                    python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else "Zensical needs Python >= 3.10 on this agent")'
                     python3 -m pip install --upgrade pip
                     pip install -r requirements.txt
+                    zensical --version
+                    # postbuild.py reads git history for "last updated" dates and feeds
+                    git fetch --unshallow --tags 2>/dev/null || true
                 '''
             }
         }
 
-        stage('Build MkDocs site') {
+        stage('Build Zensical site') {
             steps {
-                sh 'mkdocs build --clean'
+                sh '''
+                    zensical build --clean
+                    python3 scripts/postbuild.py
+                '''
             }
         }
 

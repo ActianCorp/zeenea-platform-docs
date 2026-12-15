@@ -20,14 +20,10 @@ Configure a single secret manager for the scanner in `application.conf`:
 
 ```hocon
 secret-manager {
-  provider = "<PROVIDER>"      
-  configuration {              # provider settings; flat keys, string values
-    ...
-  }
-  proxy {                      # optional
-    ...
-  }
-  key = "scanner"              # optional: the secret used for substitutions in application.conf itself (default "scanner")
+  provider = "<PROVIDER>"
+  configuration { ... }        # provider settings; flat keys, string values
+  proxy { ... }                # optional
+  keys = ["scanner/common", "personal/extra"]   # optional: the secrets used for substitutions in application.conf itself
 }
 ```
 
@@ -37,6 +33,13 @@ secret-manager {
 * If no `secret-manager` block is configured, no secret manager is used. The log shows `secret_manager_not_in_use`.
 * Keep the values in `configuration` as quoted strings, including numbers. For example, `timeout-seconds = "30"`.
 * The scanner creates the provider at startup. A configuration error (such as a missing key, an unreadable keystore, or an `http://` URL) stops the scanner with a message that identifies the setting.
+* `keys`: A list of the secrets to read, merged in the specified order. 
+
+    * When two secrets define the same field, the later secret overrides the earlier one. This lets you split secrets, for example, into a shared secret and a personal secret.
+    * If a secret is missing or cannot be read, the scanner logs `secret_manager_missing_secret` and continues resolving fields from the other secrets.
+    * Without `keys` or `key`, the secret `scanner` is read.
+    * `key` (a single secret) is deprecated but remains supported. If `keys` is defined, `key` is ignored. We recommend replacing `key` with `keys`.
+    * At startup, the scanner logs the secrets it reads (`secret_manager_keys`). Secret values are never logged.
 
 ### Connection-Level Configuration
 
@@ -49,7 +52,7 @@ connector_id = "postgresql"
 
 secret_manager {
   enabled = true
-  key = "zeenea/postgres-prod"        # the secret to read; its format depends on the provider
+  keys = ["project/postgres-common", "project/postgres-prod"]   # the secrets to read, merged in order
 }
 
 connection {
@@ -64,11 +67,16 @@ connection {
 ```
 
 * `secret_manager.enabled` defaults to `false`.
-* When `key` is missing, the scanner uses the connection `code` as the key and logs the warning `secret_manager_no_identifier_key_found`.
-* A secret is a set of named **fields**. Each provider section describes the fields available in a secret (for example, `username` and `password` for a JSON secret).
+* A secret is a set of named **fields**. Each provider section describes the fields available in a secret (for example, `username` and `password` for a JSON secret, or `Password` for CyberArk).
 * Use `${secret_manager.<field>}` for a required value, and `${?secret_manager.<field>}` for an optional one (standard HOCON syntax).
 * When the secret or field cannot be found, the scanner logs `secret_manager_missing_secret` or `secret_manager_missing_key_value`. A required substitution cannot be resolved (`Could not resolve substitution to a value`), so the connection does not load.
 * The scanner calls the secret manager for each substitution and caches nothing. As a result, a rotated password is picked up the next time the connection configuration is loaded.
+* `keys`: A list of the secrets to read, merged in the specified order, as in the scanner configuration. 
+
+    * Without `keys` or `key`, the connection `code` is read, and the warning `secret_manager_no_identifier_key_found` is logged.
+    * `key` (a single secret) is deprecated but remains supported. If `keys` is defined, `key` is ignored. We recommend replacing `key` with `keys`.
+    * The merged secrets apply to the `${secret_manager.<field>}` substitutions and to the secret values passed to the connector.
+    * Any value other than a list, such as a plain string, makes the connection fail to load. The resulting error message identifies `keys`.
 
 ## Providers
 
@@ -82,15 +90,15 @@ Use the following table to compare the supported providers:
 | --- | --- | --- | --- | --- |
 | `file` | Local HOCON file | File permissions | None | Testing or when an external tool writes the file |
 | `aws-secrets-manager` | AWS Secrets Manager | Access key, AWS profile, or the default AWS credential chain (for example, instance role) | AWS API | Scanner running on AWS |
+| `cyberark-credential-provider` <span class="preview-tag">Preview</span> | CyberArk vault through the local **Credential Provider (CP)** agent | The agent's AppID rules (machine, OS user, and path); no credentials are stored in the scanner | None (local CLI) | CyberArk with a CP agent installed on the scanner host |
+| `cyberark-central-credential-provider` <span class="preview-tag">Preview</span> | CyberArk vault through the **Central Credential Provider (CCP)** REST API | Client certificate (mTLS) | HTTPS to CCP | CyberArk without a local agent |
 | `hashicorp-vault` | HashiCorp Vault or OpenBao (KV v1/v2) | Token, AppRole, Kubernetes, or TLS certificate | HTTPS to Vault | HashiCorp Vault or OpenBao users |
 | `gcp-secret-manager` | Google Cloud Secret Manager | Service account key or the metadata server (GCE, GKE, Cloud Run) | HTTPS to Google Cloud | Scanner running on GCP |
-
-!!! tip "Recommended Authentication Methods"
-    Prefer an authentication method that does not store long-lived secrets on the scanner host. Examples include the GCP metadata server, AWS instance roles, and Vault Kubernetes authentication.
+| `azure-key-vault` <span class="preview-tag">Preview</span> | Azure Key Vault (secrets) | Client secret, client certificate, managed identity, or AKS workload identity | HTTPS to Azure | Scanner running on Azure |
 
 ### Common Settings for HTTP Providers
 
-The following settings apply to `hashicorp-vault` and `gcp-secret-manager`.
+The following settings apply to `cyberark-central-credential-provider`, `hashicorp-vault`, `gcp-secret-manager`, and `azure-key-vault`.
 
 #### Timeouts and Retries
 
@@ -113,7 +121,7 @@ The scanner does not retry 4xx responses or TLS errors because they indicate a c
 | `truststore-password` | Empty |  Password for the truststore file.  |
 | `truststore-type` | `PKCS12` | Type of the truststore file.<br />Possible values are `PKCS12` or `JKS`.  |
 
-Where a client certificate is used  (for example, Vault cert authentication), it is read from `keystore-path`, `keystore-password`, and `keystore-type` (default `PKCS12`). The keystore must contain both the certificate **and** its private key. 
+Where a client certificate is used (CCP, Vault `cert` authentication, or Azure `client-certificate` authentication), it is read from `keystore-path`, `keystore-password`, and `keystore-type` (default `PKCS12`). The keystore must contain both the client certificate **and** its private key.
 
 Create a keystore from PEM files as follows:
 
@@ -140,7 +148,7 @@ secret-manager {
 * `hostname` and `port` are required. If either is missing, the warning `<provider>_proxy_error` is logged and no proxy is used.
 * Basic proxy authentication is supported, including for HTTPS tunnels.
 * `aws-secrets-manager` uses the same block but requires all five settings. For more information, see [AWS Secrets Manager](#aws-secrets-manager).
-* Providers that do not make network calls, such as `file`, ignore the proxy configuration.
+* `cyberark-credential-provider` and `file` do not make network calls and therefore do not use the proxy configuration.
 
 !!! note
     The proxy path is not covered by automated tests. Validate the configuration in your environment before deploying to production.
@@ -218,6 +226,122 @@ On AWS, we recommend using an instance role or a pod role.
 #### Setup on the AWS Side
 
 Grant the IAM permission `secretsmanager:GetSecretValue` on the secrets. If the secrets are encrypted with a customer-managed KMS key, also grant `kms:Decrypt`.
+
+### CyberArk Credential Provider <span class="preview-tag">Preview</span>
+
+`provider = "cyberark-credential-provider"`
+
+!!! warning "Preview"
+    This secret manager provider is in **Preview**.
+
+Calls the CyberArk Credential Provider (CP) agent installed on the scanner host through its `clipasswordsdk` command line. The scanner does not store CyberArk credentials. The agent authenticates the application using the AppID rules defined in CyberArk.
+
+#### Configuration
+
+```hocon
+secret-manager {
+  provider = "cyberark-credential-provider"
+  configuration {
+    app-id          = "<APP_ID>"                          # required
+    cli-path        = "/opt/CARKaim/sdk/clipasswordsdk"   # default
+    output-fields   = "Password,PassProps.UserName,PassProps.Address"   # default "Password"; comma-separated
+    timeout-seconds = "30"                                # default; per CLI call
+  }
+}
+```
+
+In the connection file, specify the CyberArk query and the fields to substitute:
+
+```hocon
+secret_manager {
+  enabled = true
+  key = "Safe=<SAFE>;Folder=Root;Username=<USER_NAME>"   # a CyberArk query, as passed to -p Query=
+}
+connection {
+  username = ${secret_manager.PassProps.UserName}
+  password = ${secret_manager.Password}
+}
+```
+
+#### Authentication
+
+The agent authenticates the scanner using the AppID rules. Before configuring the scanner, verify that the following command works on the scanner host when run as the scanner's service user:
+
+```sh
+sudo -u <SCANNER_USER> /opt/CARKaim/sdk/clipasswordsdk GetPassword \
+  -p AppDescs.AppID=<APP_ID> -p Query="Safe=<SAFE>;Folder=Root;Username=<USER_NAME>" -o Password
+```
+
+#### Key and Fields
+
+* **Key**: A CyberArk query, such as `Safe=…;Folder=…;Object=…` or `Username=…`.
+* **Fields**: The exact names listed in `output-fields`. Field names containing dots, such as `PassProps.UserName`, work without modification.
+* **Values**: Returned as printed by the CLI. Only the trailing newline is removed. Leading and trailing spaces are preserved.
+
+#### Behavior
+
+* **Calls:** The scanner makes one CLI call per output field. The command runs directly, without a shell, so the key cannot inject commands.
+* **Errors:** If any field fails (a nonzero exit code or a timeout), the entire secret is reported as not found, and the remaining fields are not requested. On a timeout, the process and its child processes are stopped. There is no retry. The CLI's error output (for example, `APPAP004E`) is logged in `cyberark_cp_read_error`.
+
+#### Setup on the CyberArk Side
+
+Ask the CyberArk administrator to configure the following:
+
+* An AppID for the scanner, with its authentication rules: allowed machines, OS user of the scanner service, and scanner executable path (if supported by your CP version when running from a JVM). Verify compatibility with your CP version.
+* The Credential Provider's user as a member of the safe with only the **Retrieve accounts** and **List accounts** permissions.
+* A dedicated safe or least-privilege membership for the accounts required by the scanner.
+* Monitoring of the retrieval audit for the scanner's AppID.
+
+### CyberArk Central Credential Provider <span class="preview-tag">Preview</span>
+
+`provider = "cyberark-central-credential-provider"`
+
+!!! warning "Preview"
+    This secret manager provider is in **Preview**.
+    
+Calls the CyberArk Central Credential Provider (CCP) web service over HTTPS, authenticated by a client certificate (mTLS). No agent is required on the scanner host.
+
+#### Configuration
+
+```hocon
+secret-manager {
+  provider = "cyberark-central-credential-provider"
+  configuration {
+    url               = "https://<CCP_HOST>"            # required, https only
+    app-id            = "<APP_ID>"                       # required
+    keystore-path     = "/etc/zeenea/ccp-client.p12"     # required: client certificate + private key
+    keystore-password = ${?CCP_KEYSTORE_PASSWORD}
+    keystore-type     = "PKCS12"                         # default
+    truststore-path   = "/etc/zeenea/ccp-ca.p12"         # optional: CA of the CCP server certificate
+    truststore-password = ${?CCP_TRUSTSTORE_PASSWORD}
+    timeout-seconds   = "30"
+    max-retries       = "2"
+  }
+  proxy { ... }   # optional
+}
+```
+
+#### Authentication
+
+The scanner uses a client certificate (mTLS) read from `keystore-path`. For instructions to create the keystore, see [TLS](#tls).
+
+#### Key and Fields
+
+* **Key**: The same CyberArk query format as the CP provider, such as `Safe=…;Folder=…;Username=…`. The same [CP connection file](#cyberark-credential-provider-preview) also works with CCP.
+* **Fields**:
+    * Every property returned by CCP, using its original name (for example, `Content`, `UserName`, or `Address`).
+    * Aliases compatible with the CP provider: `Password` (maps to `Content`) and `PassProps.<Property>` (for example, `PassProps.UserName`).
+
+#### Behavior
+
+* **Request:** `GET <url>/AIMWebService/api/Accounts?AppID=<app-id>&Query=<key>`.
+* **Logging:** Secret values are never logged. Errors log only CCP's `ErrorCode` and `ErrorMsg`.
+
+#### Setup on the CyberArk Side
+
+* An AppID that authenticates by client certificate (serial number, issuer, or subject), ideally combined with allowed machines.
+* The client certificate and its private key in `keystore-path`, as described in [TLS](#tls).
+* The same safe permissions as for [CyberArk Credential Provider](#cyberark-credential-provider-preview).
 
 ### HashiCorp Vault and OpenBao
 
@@ -334,7 +458,7 @@ Only `service_account` key files are supported. `authorized_user` (gcloud user c
 Secret IDs and versions can contain only letters, digits, hyphens (`-`), and underscores (`_`).
 
 * If a secret value is a **JSON object**, its top-level keys are returned as fields. Numbers and booleans are converted to text, and nested values are ignored.
-* Any other value (for example, a plain password) is returned as a single field named **value**.
+* Any other value (for example, a plain password) is returned as a single field named **`value`**.
 * The payload checksum (CRC32C) is verified.
 
 #### Setup on the GCP Side
@@ -348,25 +472,84 @@ gcloud secrets add-iam-policy-binding zeenea-postgres \
 
 To follow the principle of least privilege, grant the role on each secret rather than on the entire project.
 
+### Azure Key Vault <span class="preview-tag">Preview</span>
+
+`provider = "azure-key-vault"`
+
+!!! warning "Preview"
+    This secret manager provider is in **Preview**.
+
+Reads secrets from Azure Key Vault through its REST API.
+
+#### Configuration
+
+```hocon
+secret-manager {
+  provider = "azure-key-vault"
+  configuration {
+    url         = "https://<VAULT_NAME>.vault.azure.net"   # required, https only
+    auth-method = "managed-identity"   # required: client-secret | client-certificate | managed-identity | workload-identity
+    # ...authentication settings, see below
+    api-version = "7.4"                # default
+    truststore-path = "..."            # optional
+    timeout-seconds = "30"
+    max-retries     = "2"
+  }
+  proxy { ... }   # optional
+}
+```
+
+#### Authentication
+
+| `auth-method` | Settings | Description |
+| --- | --- | --- |
+| `managed-identity` | `client-id` (optional, for a user-assigned identity) | Azure VM or VM scale set, through IMDS. Recommended on Azure because no secret is stored. |
+| `workload-identity` | `tenant-id`, `client-id`, and `federated-token-path` (required) | AKS workload identity. For example, `federated-token-path = ${?AZURE_FEDERATED_TOKEN_FILE}`. The token file is read again for each token request. |
+| `client-certificate` | `tenant-id`, `client-id`, `keystore-path` (required), `keystore-password`, and `keystore-type` | An application registration with a certificate. The PKCS12 keystore contains the client certificate and its private key. |
+| `client-secret` | `tenant-id`, `client-id`, and `client-secret` (required) | An application registration with a client secret. For example, `client-secret = ${?AZURE_CLIENT_SECRET}`. |
+
+You can change `authority-host` (default `https://login.microsoftonline.com`) for sovereign clouds. The Key Vault token audience is derived from `url` (for example, `vault.azure.net`, `vault.azure.cn`, or `vault.usgovcloudapi.net`).
+
+* **Token:** Tokens are reused until 90% of its lifetime has elapsed. After a `401` response, it requests a new token and retries the read once.
+
+#### Key and Fields
+
+* **Key**: `<secret-name>` for the latest version or `<secret-name>/<version>` for a specific version. Names can contain letters, digits, and hyphens (`-`). Versions must be 32 hexadecimal characters.
+* **Fields**: If the secret value is a JSON object, its top-level keys are returned as fields. Any other value is returned as a single field named **`value`**.
+
+#### Setup on the Azure Side
+
+* With Azure RBAC (recommended), assign the **Key Vault Secrets User** role to the scanner's identity on the vault or on each secret.
+* With access policies, grant the **Get** permission on secrets.
+
+```sh
+az role assignment create --role "Key Vault Secrets User" \
+  --assignee <SCANNER_IDENTITY_OBJECT_OR_CLIENT_ID> \
+  --scope "$(az keyvault show --name <VAULT_NAME> --query id -o tsv)"
+az keyvault secret set --vault-name <VAULT_NAME> --name zeenea-postgres --file secret.json
+```
+
 ## Security Recommendations
 
-* **Least privilege:** Give the scanner's identity read-only access to the secrets it needs, and nothing else. For example, use a Vault policy on a single path prefix or per-secret IAM permissions on GCP.
+* **Least privilege:** Give the scanner's identity read-only access to the secrets it needs, and nothing else. Examples include a dedicated CyberArk safe, a Vault policy on a single path prefix, and per-secret IAM permissions in GCP and Azure.
 
 * **Avoid long-lived secrets on disk when possible:**
+    * CyberArk CP: Use the agent to authenticate the host and OS user.
     * AWS: Use an instance role or pod role.
     * GCP: Use the metadata server.
+    * Azure: Use a managed identity or workload identity.
     * Vault: Use Kubernetes authentication.
 
-* **When a bootstrap secret is unavoidable** (for example, an AppRole `secret-id` or a keystore password):
+* **When a bootstrap secret is unavoidable** (for example, an AppRole `secret-id`, an Azure client secret, or a keystore password):
     * Pass it through an environment variable (`${?VAR}`) rather than storing it as plain text in `application.conf`.
     * Restrict the key and keystore files to the scanner's service user using `chmod 600`.
     * Rotate secrets regularly.
 
-* **Dedicated service account:** Run the scanner under its own OS user, which the file permissions rely on.
+* **Dedicated service account:** Run the scanner under its own OS user, which the CyberArk AppID rules and file permissions rely on.
 
 * **TLS:** Keep the default certificate verification enabled. Add your CA to a truststore rather than disabling verification. The scanner does not provide an option to disable these checks.
 
-* **Audit:** Monitor the secret manager's access logs for the scanner's identity (for example, Vault audit logs, AWS CloudTrail, or Google Cloud Audit Logs).
+* **Audit:** Monitor the secret manager's access logs for the scanner's identity (for example, the CyberArk retrieval audit, Vault audit logs, AWS CloudTrail, Google Cloud Audit Logs, or Azure diagnostic logs).
 
 * **Logs:** The scanner never logs secret values, tokens, or private keys. It logs keys (secret names or queries), status codes, and the error messages of the provider.
 
@@ -379,22 +562,26 @@ Log events start with a provider-specific prefix:
 | Provider | Prefix |
 | --- | --- |
 | `aws-secrets-manager` | `aws_secret_manager_` |
+| `cyberark-credential-provider` | `cyberark_cp_` |
+| `cyberark-central-credential-provider` | `cyberark_ccp_` |
 | `hashicorp-vault` | `vault_` |
 | `gcp-secret-manager` | `gcp_secret_manager_` |
+| `azure-key-vault` | `azure_key_vault_` |
 
 ### Common Issues
 
 | Symptom or Log | Likely Cause | Check or Fix |
 | --- | --- | --- |
 | The scanner does not start: `Unknown secret manager provider` | A typo in `provider` | Use one of the supported provider values listed in [Choosing a Provider](#choosing-a-provider). |
-| The scanner does not start: `Key not found: '<setting>'` or `Invalid '<setting>'` | A required setting is missing or invalid | The error message identifies the setting. See the corresponding provider section. |
-| `Invalid 'url': ... must be an https URL` | An `http://` URL | Use `https://` URL. Only Vault accepts `http://localhost` for development. |
-| `Unable to load the ... keystore/truststore` | Incorrect path, password, or type | Test the file with `keytool -list -keystore <file> -storetype PKCS12`. The file must be readable by the scanner user. |
-| `secret_manager_missing_secret` | The secret was not found, or access was denied | Check the provider's preceding `*_read_error` log event. A `404` error indicates an incorrect key or mount, while a `403` error indicates insufficient permissions. |
-| `secret_manager_missing_key_value` | The secret exists but does not contain the requested field | Check the field names defined in the corresponding provider section (for example, `value` for a non-JSON GCP secret). |
-| `vault_login_error`, `gcp_secret_manager_token_error` | Authentication failed | Check the credentials and the role. The error message of the provider is included. |
-| `*_read_error` with an SSL/TLS message | The server certificate is not trusted, or the host name does not match | Configure `truststore-path` with the appropriate CA certificate and use the host name specified in the certificate. |
-| `*_ignored_values` | The secret contains nested JSON values | Only top-level text, number, and boolean values are used. Flatten the secret structure. |
-| `*_proxy_error` | An incomplete `proxy` block | See [Proxy](#proxy). |
-| Timeouts | A network or proxy issue | Test connectivity with `curl` from the scanner host using the same proxy configuration. Increase `timeout-seconds` if needed. |
+| The scanner does not start: `Key not found: '<setting>'` or `Invalid '<setting>'` | A required setting is missing or invalid. | The error message identifies the setting. See the corresponding provider section. |
+| `Invalid 'url': ... must be an https URL` | An `http://` URL. | Use `https://` URL. Only Vault accepts `http://localhost` for development. |
+| `Unable to load the ... keystore/truststore` | Incorrect path, password, or type. | Test the file with `keytool -list -keystore <file> -storetype PKCS12`. The file must be readable by the scanner user. |
+| `secret_manager_missing_secret` | The secret was not found, or access was denied. | Check the provider's preceding `*_read_error` log event. A `404` error indicates an incorrect key or mount, while a `403` error indicates insufficient permissions. |
+| `secret_manager_missing_key_value` | The secret exists, but the specified field is missing. | Check the field names defined in the corresponding provider section (for example, `Password` for CyberArk or `value` for a non-JSON GCP or Azure secret). |
+| `vault_login_error`, `gcp_secret_manager_token_error`, `azure_key_vault_token_error` | Authentication failed. | Check the credentials, role, tenant, and client ID. The error message of the provider is included. |
+| `cyberark_cp_read_error` | The CP CLI failed or timed out. | Run the CLI command in [CyberArk Credential Provider](#cyberark-credential-provider-preview) as the scanner user. Check the AppID rules (machine, OS user, and path). |
+| `*_read_error` with an SSL/TLS message | The server certificate is not trusted, or the host name does not match. | Configure `truststore-path` with the appropriate CA certificate and use the host name specified in the certificate. |
+| `*_ignored_values` | The secret contains nested JSON values. | Only top-level text, number, and boolean values are used. Flatten the secret structure. |
+| `*_proxy_error` | An incomplete `proxy` block. | See [Proxy](#proxy). |
+| Timeouts | A network or proxy issue. | Test connectivity with `curl` from the scanner host using the same proxy configuration. Increase `timeout-seconds` if needed. |
 

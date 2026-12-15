@@ -1,47 +1,9 @@
 # Contributing
 
-## Search ranking convention
+## Search
 
-Documentation search is Material for MkDocs' built-in client-side search. Ranking
-is tuned through page metadata, so new pages inherit correct behavior when authors
-follow this convention. Boost gently. Over-boosting one page distorts every other
-query.
-
-### Boost by archetype
-
-Set `search.boost` in page front matter, or set it once per folder in a `.meta.yml`
-file. Folder values cascade, and per-page front matter overrides the folder value.
-Values above 1 rank a page up, values below 1 rank it down.
-
-| Archetype | Examples | `search.boost` |
-| --- | --- | --- |
-| High value | setup, install, getting started, quickstart, configuration, connection, overview, introduction | 2.0 |
-| Low priority | troubleshooting, FAQ, migration, release notes, changelog | 0.6 |
-| Deprecated | any page or section marked deprecated | 0.3 |
-| Neutral | everything else | leave unset (defaults to 1.0) |
-
-Per-page front matter:
-
-```yaml
----
-search:
-  boost: 2.0
----
-```
-
-Per-folder default in a `.meta.yml` file:
-
-```yaml
-search:
-  boost: 2.0
-```
-
-### Deprecated content
-
-Give any page whose title or front matter marks it deprecated a boost of 0.3. Keep
-the page indexed so users who search its exact terms still find it, but let current
-pages outrank it. Do not exclude a deprecated page from search unless it is fully
-retired.
+Documentation search is Zensical's built-in client-side search (open it with the
+Search box or `/` / `Cmd+K`).
 
 ### Exclude noisy sections from the index
 
@@ -56,3 +18,10 @@ This needs the `attr_list` markdown extension, which is already enabled.
 
 Exclude a section when it is mostly code or repeated payloads and adds little
 searchable prose. Do not exclude conceptual or task sections.
+
+### Ranking (`search.boost`)
+
+Some pages still carry a `search.boost` value in their front matter (2.0 for setup and
+connection pages, 0.6 for troubleshooting and release notes, 0.3 for deprecated pages).
+Zensical 0.0.43's search does not support boosting, so these values currently have no
+effect. They are kept so the intent is not lost; keep setting them on new pages.
