@@ -101,3 +101,21 @@
   background: #4a3a0c;
   color: #ffd866;
 }
+
+/* ---- Optional French translation switcher (Google Website Translator) ---- */
+#translate-select .md-select__link.translate-active { font-weight: 700; color: #238ffb; }
+#translate-select .md-select__link small { opacity: .7; }
+#google_translate_element { position: absolute; left: -9999px; top: 0; }
+/* Hide Google's injected top banner and keep the layout in place */
+.skiptranslate iframe, iframe.skiptranslate, .goog-te-banner-frame { display: none !important; }
+body { top: 0 !important; }
+.notranslate-notice {
+  position: fixed; left: 1rem; bottom: 1rem; z-index: 5; max-width: 22rem;
+  padding: .6rem .8rem; border-radius: .5rem; font-size: .7rem;
+  background: var(--md-default-bg-color); color: var(--md-default-fg-color);
+  border: 1px solid var(--md-default-fg-color--lightest); box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.translate-notice__btn {
+  margin-left: .4rem; border: 0; background: none; color: #238ffb;
+  cursor: pointer; font: inherit; text-decoration: underline;
+}

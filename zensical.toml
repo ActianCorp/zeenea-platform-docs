@@ -29,6 +29,7 @@ extra_css = [
 extra_javascript = [
   # marked.min.js (used by the mini chat) is already loaded by overrides/partials/integrations/analytics.html
   "assets/javascripts/extra.js",
+  { path = "assets/javascripts/translate.js", defer = true },
   { path = "assets/javascripts/smartcat.js", defer = true },
   { path = "assets/javascripts/minichat.js", defer = true },
 ]
