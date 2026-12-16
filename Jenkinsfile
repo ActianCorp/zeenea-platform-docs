@@ -108,11 +108,11 @@ pipeline {
             }
         }
 
-        stage('Publish to aws-docserver') {
+        stage('Publish to aws-actiandocs') {
             when {
                 branch "release/data-intelligence-${DOC_VERSION}.doc"
             }
-            agent { label 'aws-docserver' }
+            agent { label 'aws-actiandocs' }
             // We don't need the source checked out to the web server
             options { skipDefaultCheckout true }
             steps {
