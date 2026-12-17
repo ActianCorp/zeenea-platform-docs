@@ -52,13 +52,6 @@ Before creating the connection, make sure you have:
 
 The Snowflake connector is distributed as a plugin. Download it from [Connector Downloads](../connectors-list.md) and follow the instructions in [Installing and Configuring Connectors as a Plugin](../connectors-install-as-plugin.md).
 
-!!! warning "Java 17 and Later"
-    The Snowflake JDBC driver relies on an internal Java API. When using Java 17 or later, add the following option to the scanner command line (or to `conf/application.ini` on Linux):
-
-    ```
-    -J--add-opens=java.base/java.nio=ALL-UNNAMED
-    ```
-
 ### Connecting to Snowflake
 
 The connection is declared in a configuration file in the scanner's `/connections` folder. 

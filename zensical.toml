@@ -179,6 +179,10 @@ nav = [
                     { "Power BI Online (V2) Guide" = "technical-documentation/connectors/powerbi-saas-v2/powerbi-saas-v2.md" },
                     { "Power BI Online (V2) Release Notes" = "technical-documentation/connectors/powerbi-saas-v2/powerbi-saas-v2-release-notes.md" },
                 ] },
+                { "Snowflake (V2)" = [
+                    { "Snowflake (V2) Guide" = "technical-documentation/connectors/snowflake-v2/snowflake-v2.md" },
+                    { "Snowflake (V2) Release Notes" = "technical-documentation/connectors/snowflake-v2/snowflake-v2-release-notes.md" },
+                ] },                
                 { "Tableau (V2)" = [
                     { "Tableau (V2) Guide" = "technical-documentation/connectors/tableau-v2/tableau-v2.md" },
                     { "Tableau (V2) Release Notes" = "technical-documentation/connectors/tableau-v2/tableau-v2-release-notes.md" },
