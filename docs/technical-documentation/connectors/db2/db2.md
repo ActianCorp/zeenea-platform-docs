@@ -49,7 +49,7 @@ In order to establish a connection with DB2, specifying the following parameters
 | `connection.url` | URL to access the DB2 database. See IBM documentation for DB2 for i: [https://www.ibm.com/support/pages/using-jdbc-connector-connect-db2-iseries-as400](https://www.ibm.com/support/pages/using-jdbc-connector-connect-db2-iseries-as400). |
 | `connection.username` | Username |
 | `connection.password` | User password |
-| `filter` | To filter datasets during the inventory. See [Filters](#Filters). |
+| `filter` | To filter datasets during the inventory. See [Filters](#filters). |
 | `lineage.view.enabled` | **Version 65 and later.** <br/> *Only available on DB2 for LUW and DB2 Cloud*. <br/> Enables the view lineage functionality. Value can be `true` or `false`. <br/> Default value is `false`. |
 
 ## User Permissions
