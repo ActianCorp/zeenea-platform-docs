@@ -7,6 +7,12 @@ search:
 
 The latest scanner version is available for download from the platform administration.
 
+## December 14, 2026 — Version 106
+
+**Fixed Issues**
+
+Connections with a very large number of imported items are now updated more reliably when the scanner uses the gRPC protocol. The list of items to update is now streamed. For more information about scanner protocols, see [Modify Default Protocol](scanner-setup.md#modify-default-protocol-http-rest-vs-grpc).
+
 ## December 08, 2026 — Version 105
 
 **Enhancements**
@@ -58,7 +64,7 @@ Fixed an issue where data sampling could stop after some time, preventing sample
 
 Added support for data profiling on connectors based on the public SDK, where profiling is implemented.
 
-## July 3, 2026 — Version 99
+## July 03, 2026 — Version 99
 
 **Enhancements**
 
@@ -68,7 +74,7 @@ Added support for data profiling on connectors based on the public SDK, where pr
 
 * Upgraded third-party dependencies to address security vulnerabilities.
 
-## June 4, 2026 — Version 98
+## June 04, 2026 — Version 98
 
 **Fixed Issues**
 
@@ -80,7 +86,7 @@ Fixed a dependency loading issue that could prevent connectors containing both V
 
 By default, data sampling now targets only datasets without a sample and datasets whose structure has changed. When a dataset structure changes, the existing sample remains available but is marked as outdated and is replaced during the next sampling run.
 
-## May 7, 2026 — Version 96
+## May 07, 2026 — Version 96
 
 **Fixed Issues**
 
