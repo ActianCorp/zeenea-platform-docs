@@ -130,3 +130,5 @@ Depending on the type of property, the user interface can be of two types:
 In any case, you can select one or more values of the same property to apply a filter.
 
 For more information about Actian Data Intelligence query language, see [Actian Data Intelligence Query Language](../../cross-application-features/query-language.md).
+
+For more information about indexing delays and how they affect search results and filters, see [Understanding Search Indexing](../../cross-application-features/search-indexing.md).
