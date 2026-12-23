@@ -134,6 +134,7 @@ nav = [
             ] },
             "features-applications/cross-application-features/view-360-diagram.md",
             "features-applications/cross-application-features/query-language.md",
+            "features-applications/cross-application-features/search-indexing.md",
         ] },
         { "Actian Chrome Extension" = "features-applications/chrome-extension.md" },
         { "Actian MCP Server" = [
