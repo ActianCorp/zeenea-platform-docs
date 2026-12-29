@@ -2,7 +2,8 @@
 
 The Google Dataplex (V2) connector, based on the Public Connector SDK, catalogs the BigQuery tables described in **Dataplex Universal
 Catalog** — tables, external tables, views and their fields — and enriches them with lineage
-read from the Google Cloud Data Lineage API, across one or several Google Cloud projects.
+read from the Google Cloud Data Lineage API and from the SQL of the views, across one or several
+Google Cloud projects.
 
 ## Capability overview
 
@@ -22,7 +23,7 @@ read from the Google Cloud Data Lineage API, across one or several Google Cloud 
 | **Lineage** | |
 | Table transformation jobs | :material-check-circle:{ .green } Supported — table-to-table, and field-to-field with `data_lineage_streaming`¹ |
 | Copy jobs | :material-check-circle:{ .green } Supported — table-to-table |
-| Views | :material-check-circle:{ .green } Table-to-table, only from the Data Lineage API² |
+| Views & materialized views | :material-check-circle:{ .green } Supported — field-to-field² |
 | Jobs run in another project | :material-check-circle:{ .green } Supported with `data_lineage_api` and `data_lineage_streaming` — not with `process_crawl` |
 | Load jobs from Cloud Storage | :material-close-circle:{ .red } Not supported |
 | **Classification & governance** | |
@@ -34,8 +35,9 @@ read from the Google Cloud Data Lineage API, across one or several Google Cloud 
 
 <small>¹ Field links are inferred by the connector from the Data Lineage API — see
 [Lineage](#lineage).<br>
-² The view definition SQL is not read: a view has lineage only when the Data Lineage API
-recorded the job that created it — see [Views](#views).</small>
+² View and materialized-view definition SQL is read from BigQuery and parsed by the platform down
+to the column level. It requires a BigQuery permission — see
+[Views & materialized views](#views-materialized-views).</small>
 
 ## Prerequisites & connection
 
@@ -44,11 +46,11 @@ recorded the job that created it — see [Views](#views).</small>
 Before creating the connection, make sure you have:
 
 - A network route open between the scanner and the Google Cloud APIs (**port 443**, outbound,
-  to `*.googleapis.com` — gRPC for Dataplex and the Data Lineage API, HTTPS for the
+  to `*.googleapis.com` — gRPC for Dataplex and the Data Lineage API, HTTPS for BigQuery and the
   authentication token). An outbound proxy can be declared in the connection.
 - The **Dataplex API** enabled on each scanned project, and the **Data Lineage API** enabled,
   which every lineage strategy reads — a disabled API is refused regardless of the IAM roles
-  granted.
+  granted. The **BigQuery API** must be enabled too, to read the SQL of views.
 - A dedicated Google Cloud **service account**. The permissions to grant it **depend on the
   lineage strategy** you choose. See [Required privileges](#required-privileges).
 
@@ -126,8 +128,8 @@ A missing or empty `scope.project_id` or `scope.location_id` fails the connectio
 For the full list of properties and defaults, see the [Configuration reference](#configuration-reference).
 
 !!! note
-    The connector runs **no BigQuery query job**: it only reads the Dataplex catalog and the Data
-    Lineage API. It never reads table data.
+    The connector runs **no BigQuery query job**: it only reads the Dataplex catalog, the Data
+    Lineage API and, for views, their definition in BigQuery. It never reads table data.
 
 ### Connection & operations
 
@@ -189,7 +191,7 @@ inventory_filters = [
 The connector caps its own read rate: each page of a listing call and each lineage call takes a
 slot of `quota.reads_per_minute`. When Google answers `RESOURCE_EXHAUSTED`, the call is retried
 up to `quota.max_retries` times; a call that waits longer than `quota.timeout_minutes` for a slot
-fails. Reading a single entry at extraction is not counted.
+fails. Reading a single entry, or the SQL of a view, at extraction is not counted.
 
 !!! note
     The cap is counted **per connection**: several connections on the same project can together
@@ -213,7 +215,7 @@ cataloged.
 | :--- | :--- |
 | BigQuery table entry (table, external table, view) | **Dataset** |
 | Column of the entry's schema aspect | **Field** |
-| Lineage link read from the Data Lineage API | **Data process** (see [Lineage](#lineage)) |
+| View / materialized-view definition, lineage link read from the Data Lineage API | **Data process** (see [Lineage](#lineage)) |
 
 !!! warning "BigQuery *dataset* vs platform *Dataset*"
     A BigQuery **dataset** is a container — the equivalent of a schema — and is not cataloged as
@@ -229,8 +231,7 @@ cataloged.
   table name
 - **Created At**, **Updated At** — the creation and update times of the Dataplex entry
 - **Type** — the BigQuery table type, from the entry's BigQuery table aspect (`TABLE`,
-  `EXTERNAL_TABLE`…). Views carry their type in a separate BigQuery view aspect, which the
-  connector does not read: views have no Type.
+  `EXTERNAL_TABLE`…) or, for views, from its BigQuery view aspect (`VIEW`…)
 
 !!! note
     The properties *Entry Id*, *Format*, *Data Path*, *Catalog Entry* and *Source System* are
@@ -268,13 +269,13 @@ See [Identification keys](../../features-applications/studio/stewardship/zeenea-
 
 | Object | Identification key | Components |
 | :--- | :--- | :--- |
-| Data source | `type` | **type**: always `dataplex` — a single data source per connection, named after the connection, whatever the number of projects |
+| Data source | `type` | **type**: `bigquery`, the origin system of the cataloged tables — a single data source, named `BigQuery`, whatever the number of projects |
 | Dataset | `entry_group/project/dataset/table` | **entry_group**: Dataplex entry group, such as `@bigquery` · **project**: Google Cloud project of the table · **dataset**: BigQuery dataset · **table**: table or view name |
 | Field | `entry_group/project/dataset/table/field_key` | …plus **field_key**: column name |
 
 !!! note
     The entry group is part of the key: the same BigQuery table described in two entry groups is
-    cataloged twice. The keys differ from those of the BigQuery connector, so a table
+    cataloged twice. The dataset keys differ from those of the BigQuery connector, so a table
     cataloged by both connectors appears as two datasets.
 
 ### Lineage
@@ -282,8 +283,9 @@ See [Identification keys](../../features-applications/studio/stewardship/zeenea-
 Lineage is materialized as **Data processes** that link input and output assets
 (*input → Data process → output*).
 
-Lineage is read from the **Google Cloud Data Lineage API**, through one of three strategies,
-selected with `lineage.strategy`:
+The lineage of views comes from [their SQL](#views-materialized-views), whatever the strategy. The
+lineage of tables is read from the **Google Cloud Data Lineage API**, through one of three
+strategies, selected with `lineage.strategy`:
 
 | Strategy | Level | When to use | How it reads | Jobs run in another project |
 | :--- | :--- | :--- | :--- | :--- |
@@ -351,12 +353,19 @@ Source table → **copy** → destination table, at **table-to-table** level. Re
 the Data Lineage API, with every strategy — nothing to enable. Copy jobs are read like
 [table transformation jobs](#table-transformation-jobs), with the same limits per strategy.
 
-#### Views
+#### Views & materialized views
 
-The view definition SQL is **not read** by this connector. A view gets lineage only like a
-table: when the Data Lineage API recorded, within its retention window, the job that created the
-view — observed on one view recreated weekly by a scheduled query, with `process_crawl`. A view
-created before that window shows no lineage.
+> :material-lock:{ .amber } [Required privileges](#required-privileges)
+
+Source tables → **view definition** → the view. Always on, not configurable. The connector reads
+the definition SQL from BigQuery, and the platform parses it down to the **field-to-field** level.
+The definition does not expire: a view keeps its lineage whatever its age, unlike the links of the
+Data Lineage API. The lineage strategy is not called for a view whose SQL was read, so the edge is
+never declared twice.
+
+When the SQL cannot be read, a warning is logged and the view gets lineage like a table, from the
+configured strategy: only if the Data Lineage API recorded, within its retention window, the job
+that created the view.
 
 #### Sources
 
@@ -375,7 +384,8 @@ lineage events reached the Data Lineage API; Google does not produce them on its
 #### Lineage coverage notes
 
 - **Job activity, not table history**: lineage reflects the jobs the API has recorded, over its
-  fixed **30-day** retention. A table last written before that window shows no lineage.
+  fixed **30-day** retention. A table last written before that window shows no lineage. Views are
+  not affected when their SQL can be read.
 - Nothing is recorded before the Data Lineage API is **enabled** on the project, and a link is
   not readable as soon as its job ends: on the jobs observed, from about 40 minutes to the next
   day.
@@ -396,11 +406,17 @@ the strategy you use.
 | Capability | Google APIs read | Permissions required |
 | :--- | :--- | :--- |
 | Core metadata (entries, fields, properties) | Dataplex catalog (`entryGroups.list`, `entries.list`, `entries.get`) | `dataplex.entryGroups.list`, `dataplex.entries.list`, `dataplex.entries.get` on each scanned project |
+| Lineage — views & materialized views | BigQuery metadata (`tables.get`) | `bigquery.tables.get` on each scanned project, e.g. `roles/bigquery.metadataViewer` |
 | Lineage — `process_crawl` | Data Lineage API (`processes.list`, `runs.list`, `lineageEvents.list`) | `datalineage.processes.list`, `datalineage.runs.list`, `datalineage.events.list` on each scanned project |
 | Lineage — `data_lineage_api` | Data Lineage API (`searchLinks`) | `datalineage.locations.searchLinks`, `datalineage.events.get` on each scanned project, and `datalineage.events.get` on every project that runs jobs writing those tables |
 | Lineage — `data_lineage_streaming` | Data Lineage API (`SearchLineageStreaming`) | As `data_lineage_api`, plus `datalineage.events.getFields` on the same projects |
 
-`roles/datalineage.viewer` carries every lineage permission above.
+`roles/datalineage.viewer` carries every `datalineage` permission above.
+
+!!! note
+    Without `bigquery.tables.get`, the synchronization continues: the connector logs
+    `google_dataplex_view_query_permission_denied` once per project and extraction request, and
+    the views get the lineage of the configured strategy.
 
 !!! note
     With `process_crawl`, a denied process listing, or denied runs or events, is logged as a
@@ -416,7 +432,11 @@ PROJECT="<PROJECT_ID>"            # repeat for each scanned project
 JOB_PROJECT="<JOB_PROJECT_ID>"    # data_lineage_api / data_lineage_streaming: each project running jobs that write your tables
 SA="serviceAccount:<SERVICE_ACCOUNT_EMAIL>"
 
-# Lineage, every strategy
+# Lineage of views: read their SQL (metadata only, no table data)
+gcloud projects add-iam-policy-binding "$PROJECT" --member="$SA" \
+  --role="roles/bigquery.metadataViewer"
+
+# Lineage of tables, every strategy
 gcloud projects add-iam-policy-binding "$PROJECT" --member="$SA" \
   --role="roles/datalineage.viewer"
 
@@ -469,5 +489,6 @@ The table below lists the connection properties handled by the Google Dataplex c
 | Objects sync but no lineage appears, with `data_lineage_api`, and no warning | The service account lacks `datalineage.events.get` | Grant `roles/datalineage.viewer` — see [Required privileges](#required-privileges) |
 | Lineage missing for tables written by jobs run in another project | `process_crawl` never reads those projects; with the other strategies, the job project is not readable | Switch to `data_lineage_api` or `data_lineage_streaming`, and grant `roles/datalineage.viewer` on the job project |
 | Lineage missing for a table written by several jobs, with `process_crawl` | Only the last run of each process is read | Switch to `data_lineage_api` or `data_lineage_streaming` |
+| No lineage on old views, warning `google_dataplex_view_query_permission_denied` | The service account cannot read the view definitions, or the BigQuery API is not enabled on the project | Grant `roles/bigquery.metadataViewer` on the project, and enable the BigQuery API — see [Required privileges](#required-privileges) |
 | No lineage from Cloud Storage, warning `google_cloud_lineage_unsupported_source_type` | Cloud Storage sources are not resolved by this connector | Catalog these tables with the BigQuery connector |
 | No lineage on a recently enabled project | Google records nothing before the Data Lineage API is enabled on the project | Wait — a job's lineage appears up to 24 hours after it runs. Activity from before the API was enabled is never recovered |
