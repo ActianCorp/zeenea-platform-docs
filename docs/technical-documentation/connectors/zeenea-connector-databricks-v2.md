@@ -1,8 +1,8 @@
 # Databricks Connector Guide
 
 The Databricks connector V2 catalogs your Databricks Unity Catalog metadata — tables, views and
-table columns — and enriches it with job lineage, column-level lineage and user-defined tags, for
-one Databricks workspace.
+table columns — and your AI/BI dashboards, and enriches them with job lineage, column-level lineage,
+dashboard lineage and user-defined tags, for one Databricks workspace.
 
 ## Capability overview
 
@@ -15,12 +15,15 @@ one Databricks workspace.
 | **Objects & metadata** | |
 | Tables, views, table columns | :material-check-circle:{ .green } Supported |
 | Table primary & foreign keys | :material-check-circle:{ .green } Supported |
+| AI/BI dashboards (dimensions & measures) | :material-check-circle:{ .green } Supported — **BETA** |
+| Legacy dashboards (Databricks SQL) | :material-close-circle:{ .red } Not supported |
 | Volumes, functions, AI / ML models | :material-close-circle:{ .red } Not supported |
 | **Lineage** | |
 | Databricks jobs | :material-check-circle:{ .green } Supported — field-to-field |
 | Lineage produced outside a job (e.g. an interactive SQL query) | :material-check-circle:{ .green } Supported — direct table-to-table link² |
 | Views | :material-check-circle:{ .green } Supported — field-to-field¹ |
-| Notebooks, pipelines, SQL queries & dashboards as data processes | :material-close-circle:{ .red } Not supported |
+| AI/BI dashboards | :material-check-circle:{ .green } Supported — field-to-field³ — **BETA** |
+| Notebooks, pipelines & SQL queries as data processes | :material-close-circle:{ .red } Not supported |
 | **Classification & governance** | |
 | User-defined tags | :material-check-circle:{ .green } Read-only — tables, views and columns only (no write-back) |
 | Masking & row-filter policies | :material-close-circle:{ .red } Not supported |
@@ -39,6 +42,10 @@ back to table-to-table level when the statement cannot be fully parsed.</small>
 table is then linked directly to the dataset, with no data process in between — there is no job to
 describe.</small>
 
+<small>³ A dashboard is linked directly to the tables its datasets read, with no data process in
+between. Field-to-field links, from each dimension or measure to the columns its expression uses,
+are added when `lineage.field_to_field.enabled = true`.</small>
+
 ## Prerequisites & connection
 
 ### Prerequisites
@@ -55,8 +62,9 @@ Before creating the connection, make sure you have:
 
 ### Supported versions
 
-- **Databricks** — Unity Catalog REST API `2.1` (catalogs, schemas, tables, jobs) and `2.0`
-  (lineage tracking). Available on AWS, Azure and GCP workspaces.
+- **Databricks** — Unity Catalog REST API `2.1` (catalogs, schemas, tables, jobs), `2.0`
+  (lineage tracking) and the Lakeview dashboards API `2.0` (AI/BI dashboards). Available on AWS,
+  Azure and GCP workspaces.
 - **Scanner** — each plugin release requires a minimum scanner version. See the plugin's entry in
   [Zeenea Connector Downloads](./zeenea-connectors-list.md) for the exact version.
 
@@ -172,6 +180,8 @@ The connector maps Databricks objects to catalog objects as follows:
 | Table, view | **Dataset** |
 | Table column | **Field** |
 | Job that feeds a table | **Data process** (see [Lineage](#lineage)) |
+| AI/BI dashboard | **Visualization** (see [AI/BI dashboards](#aibi-dashboards)) |
+| Dashboard dimension or measure | **Field** of the Visualization |
 | User-defined tags | Properties on the dataset and its fields |
 
 Catalogs and schemas are traversed to discover tables, but are not imported as catalog objects.
@@ -209,6 +219,41 @@ linked individually:
 | `MAP` | the column, plus `column[key]` and `column[value]` (recursively) |
 | `ARRAY` | the column (typed after its element), plus the element's own sub-fields |
 
+#### AI/BI dashboards
+
+> **Config:** `visualization.field_kinds` · **Default:** always on, dimensions and measures · **BETA** · :material-lock:{ .amber } [Required privileges](#required-privileges)
+
+Each **AI/BI dashboard** (formerly *Lakeview*) of the workspace is imported as a **Visualization**.
+Only dashboards in the **active** state are imported: a dashboard moved to the trash is removed from
+the catalog at the next synchronization. **Legacy dashboards** (Databricks SQL) are not imported.
+
+**Visualization** — an AI/BI dashboard:
+
+- **Name** — the dashboard display name
+- **Audit** — created at, updated at
+- **Source datasets** — the tables its datasets read (see [Dashboards](#dashboards) lineage)
+- **Fields** — its dimensions and measures
+
+**Field** — a dimension or a measure of one of the dashboard's datasets:
+
+- **Name** — the name of the dimension or measure, or its expression when it has no name
+- **Kind** — `Dimension` or `Measure` (also shown as the native type)
+- **Expression** — the SQL expression that computes it (e.g. `SUM(amount)`)
+
+Use `visualization.field_kinds` to import only one kind of field: `dimension`, `measure`, or
+`dimension, measure` (the default). Case and spaces are ignored. An empty or unknown value
+**rejects the connection at startup**.
+
+Dashboard owner, description and tags are not imported: the dashboards API does not return them.
+
+!!! note "Degraded cases"
+    - If the service principal is refused access to the dashboards API (HTTP 401, 403 or 404), no
+      dashboard is imported, the refusal is logged (`lakeview_get_dashboards_refused`) and the
+      tables are imported as usual.
+    - Any other failure of the dashboards list (server error, timeout) **fails the inventory**, so
+      that no Visualization is removed from the catalog by mistake (`lakeview_get_dashboards_failed`).
+    - A dashboard that cannot be read during extraction is skipped; the other items are imported.
+
 #### Identification keys
 
 Each catalog object carries an **identification key**, built by the connector.
@@ -219,9 +264,18 @@ See [Identification keys](../../features-applications/studio/stewardship/zeenea-
 | Dataset | `catalog/schema/table` | **catalog**: Unity Catalog catalog · **schema**: schema · **table**: table or view name |
 | Field | `catalog/schema/table/field_key` | …plus **field_key**: column name (dotted path for a sub-field) |
 | Data process | `job_id` | **job_id**: Databricks job identifier |
+| Visualization | `dashboard_id` | **dashboard_id**: Databricks dashboard identifier |
+| Visualization field | `dashboard_id/dataset_name/field_key` | …plus **dataset_name**: name of the dashboard dataset · **field_key**: name of the dimension or measure, or its expression when it has no name⁴ |
 
 Keys are scoped to the **workspace host**, not to the connection code: two connections pointing at
 the same workspace produce the same keys, and lineage links resolve across connectors.
+
+A dashboard's key does not depend on its name or folder: a renamed or moved dashboard remains the
+same Visualization, and takes its new name at the next synchronization.
+
+<small>⁴ When a dimension and a measure of the same dataset share a name, their keys are prefixed with
+their kind (`dimension:revenue`, `measure:revenue`) so that they stay distinct; both are still
+displayed as `revenue`.</small>
 
 ### Lineage
 
@@ -268,6 +322,31 @@ For a view, the connector exposes the view's **SQL definition**
 (property *SQL Query*, dialect `databricks`). The mapping is resolved down to the
 **field-to-field** level from that statement, and falls back to table-to-table level when the statement cannot be fully parsed.
 
+#### Dashboards
+
+> **Config:** `lineage.field_to_field.enabled` · **Default:** table-to-table always on, field-to-field off · **BETA**
+
+Source tables → the **Visualization**, with no data process in between. The source tables are read
+from the dashboard definition: each dataset that reads a table (a three-part
+`catalog.schema.table` name) links that table to the Visualization, once per table. The link
+is created even when the table is not (yet) cataloged, and it appears on the table side as
+soon as the table is imported. When the table belongs to a **foreign catalog** (Lakehouse
+Federation), the link points to the table of the source system.
+
+**Field-to-field lineage** reuses `lineage.field_to_field.enabled`, whatever the selected strategy,
+and needs no SQL warehouse. Each dimension or measure is linked to every column of the source table
+that its expression uses — e.g. `COALESCE(field_a, field_b)` is linked to `field_a` and `field_b`.
+Expression names are checked against the table's columns, read once per table: a name that is
+not a column of the table is dropped.
+
+!!! note "Degraded cases"
+    - A dataset defined by a **SQL query** instead of a table adds no lineage; the Visualization and
+      its fields are still imported (`lakeview_dashboard_dataset_source_unusable`).
+    - If the source table's columns cannot be read, every name found in the expression is kept as
+      written, without checking it (`lakeview_dashboard_source_columns_unreadable`).
+    - Column names are read from the expression with a lexical scan, not a full SQL parser: an
+      unusual expression can miss a column.
+
 ### Classification & governance
 
 #### User-defined tags
@@ -302,6 +381,8 @@ each capability to the Databricks objects it reads and the privilege required.
 | Field-to-field lineage — `rest_api` | `GET /api/2.0/lineage-tracking/column-lineage` | object privileges above — *validate with your admin* |
 | Field-to-field lineage — `jdbc_compute` | `system.access.column_lineage` (SQL) | `USE CATALOG` on `system`, `USE SCHEMA` on `system.access`, `SELECT` on the table, plus **Can use** on the SQL warehouse |
 | User-defined tags | `<catalog>.information_schema.table_tags` / `column_tags` (SQL) | `SELECT` on both views, per catalog, plus **Can use** on the SQL warehouse |
+| AI/BI dashboards | `GET /api/2.0/lakeview/dashboards`, `GET /api/2.0/lakeview/dashboards/{dashboard_id}` | **Can view** on each dashboard (or its folder) — *validate with your admin* |
+| Dashboard field-to-field lineage | `GET /api/2.1/unity-catalog/tables/{full_name}` (source tables) | inventory privileges above, on the source tables |
 
 !!! note
     `BROWSE` is enough for the whole inventory and for table metadata: the connector asks the API
@@ -333,6 +414,8 @@ In addition, in the workspace UI:
   **Can run**), for user-defined tags and for the `jdbc_compute` lineage strategy.
 - **Workflows → [job] → Permissions** — grant the service principal **CAN_VIEW**, so that data
   processes are named after the job instead of its ID.
+- **Dashboards → [dashboard or folder] → Share** — grant the service principal **Can view**, so that
+  the dashboard is imported as a Visualization. Dashboards it cannot see are not imported.
 
 ## Configuration reference
 
@@ -358,8 +441,10 @@ The table below lists the connection properties handled by the Databricks V2 con
 | **Filtering** | | | |
 | `inventory_filters` | *(none)* | No | Which objects are cataloged (`ACCEPT` / `REJECT`), on `catalog`, `schema` and `table`. See [Filtering](#filtering). |
 | **Lineage** | | | |
-| `lineage.field_to_field.enabled` | `false` | No | Column-level lineage inside job data processes. See [Databricks jobs](#databricks-jobs). |
+| `lineage.field_to_field.enabled` | `false` | No | Column-level lineage inside job data processes, and from dashboard dimensions and measures to source columns. See [Databricks jobs](#databricks-jobs) and [Dashboards](#dashboards). |
 | `lineage.field_to_field.strategy` | `rest_api` | No | `rest_api` or `jdbc_compute`. Applies only when `lineage.field_to_field.enabled = true`, but the value is validated in all cases: any other value is rejected at startup. |
+| **Visualizations** | | | |
+| `visualization.field_kinds` | `dimension, measure` | No | Which dashboard fields to import: `dimension`, `measure`, or both, comma-separated; case and spaces ignored. An empty or unknown value is rejected at startup. See [AI/BI dashboards](#aibi-dashboards). |
 | **Tags** | | | |
 | `tags.enabled` | `false` | No | User-defined tags on tables and columns (read-only). See [User-defined tags](#user-defined-tags). |
 | **Proxy** | | | |
@@ -378,6 +463,11 @@ The table below lists the connection properties handled by the Databricks V2 con
 | Symptom | Likely cause | Fix |
 | :--- | :--- | :--- |
 | The connection is rejected before anything is cataloged | `tags.enabled = true`, or the `jdbc_compute` strategy, without `connection.http_path` | Set `connection.http_path` — see [Connecting to Databricks](#connecting-to-databricks) |
+| The connection is rejected, with a message about `visualization.field_kinds` | The value is empty or names an unknown kind | Use `dimension`, `measure` or `dimension, measure` — or remove the property |
+| No dashboard imported, tables are | Access to the dashboards API refused (log `lakeview_get_dashboards_refused`) | Grant **Can view** on the dashboards or their folder — see [Required privileges](#required-privileges) |
+| Some dashboards missing | Not shared with the service principal, in the trash, or legacy (Databricks SQL) dashboards | Share them with **Can view**; legacy dashboards are not supported — migrate them to AI/BI dashboards |
+| A Visualization has no source table | Its datasets are defined by a SQL query, not a table (log `lakeview_dashboard_dataset_source_unusable`) | Expected: only datasets that read a table produce lineage |
+| The synchronization fails while listing dashboards | Server error or timeout on the dashboards API (log `lakeview_get_dashboards_failed`); the inventory stops so that no Visualization is removed | Retry later; check the workspace status |
 | Catalogs, schemas or tables missing from the inventory, with no error | Unity Catalog silently returns only what the service principal may see | Grant `USE CATALOG`, `USE SCHEMA` and `BROWSE` — see [Required privileges](#required-privileges) |
 | Tables sync, but no field-to-field lineage | The selected strategy failed and there is no fallback: table-level lineage is kept, the import carries on (log `databricks_column_lineage_jdbc_failed`) | Grant the privileges of that strategy, or switch to `rest_api`, which needs none — see [Required privileges](#required-privileges) |
 | No tag, although `tags.enabled = true` and the import succeeds | Warehouse unreachable, or `SELECT` missing on the tag views (logs starting with `databricks_tags_`) | Grant **Can use** on the warehouse and `SELECT` on both tag views, per catalog — see [Required privileges](#required-privileges) |
