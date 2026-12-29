@@ -269,13 +269,13 @@ See [Identification keys](../../features-applications/studio/stewardship/zeenea-
 
 | Object | Identification key | Components |
 | :--- | :--- | :--- |
-| Data source | `type` | **type**: `bigquery`, the origin system of the cataloged tables — a single data source, named `BigQuery`, whatever the number of projects |
+| Data source | `type` | **type**: always `dataplex` — a single data source, named `Dataplex`, whatever the number of projects |
 | Dataset | `entry_group/project/dataset/table` | **entry_group**: Dataplex entry group, such as `@bigquery` · **project**: Google Cloud project of the table · **dataset**: BigQuery dataset · **table**: table or view name |
 | Field | `entry_group/project/dataset/table/field_key` | …plus **field_key**: column name |
 
 !!! note
     The entry group is part of the key: the same BigQuery table described in two entry groups is
-    cataloged twice. The dataset keys differ from those of the BigQuery connector, so a table
+    cataloged twice. The keys differ from those of the BigQuery connector, so a table
     cataloged by both connectors appears as two datasets.
 
 ### Lineage
