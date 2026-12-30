@@ -46,6 +46,7 @@ nav:
     - Greenplum: greenplum
     - HDFS: hdfs
     - Hive: hive
+    - IBM DataStage: ellipsys-datastage
     - Impala: impala
     - InfluxDB: influxdb
     - Informatica Data Integration: informatica
