@@ -445,10 +445,12 @@ nav = [
                 { "Qlik Cloud" = [
                     { "Qlik Cloud Guide" = "technical-documentation/connectors/qlik-cloud/qlik-cloud.md" },
                     { "Qlik Cloud Release Notes" = "technical-documentation/connectors/qlik-cloud/qlik-cloud-release-notes.md" },
+                    { "Qlik Cloud (V2) Guide" = "technical-documentation/connectors/qlik-cloud-v2/qlik-cloud-v2.md" },
                 ] },
                 { "Qlik Sense" = [
                     { "Qlik Sense Guide" = "technical-documentation/connectors/qlik-sense/qlik-sense.md" },
                     { "Qlik Sense Release Notes" = "technical-documentation/connectors/qlik-sense/qlik-sense-release-notes.md" },
+                    { "Qlik Sense (V2) Guide" = "technical-documentation/connectors/qlik-sense-v2/qlik-sense-v2.md" },
                 ] },
                 { "Salesforce" = [
                     { "Salesforce Guide" = "technical-documentation/connectors/salesforce2/salesforce2.md" },
