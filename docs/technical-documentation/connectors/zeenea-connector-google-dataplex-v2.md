@@ -36,7 +36,7 @@ Google Cloud projects.
 <small>¹ Field links are inferred by the connector from the Data Lineage API — see
 [Lineage](#lineage).<br>
 ² View and materialized-view definition SQL is read from BigQuery and parsed by the platform down
-to the column level. It requires a BigQuery permission — see
+to the column level, except for views written in legacy SQL. It requires a BigQuery permission — see
 [Views & materialized views](#views-materialized-views).</small>
 
 ## Prerequisites & connection
@@ -116,7 +116,8 @@ mandatory.
     }
     ```
 
-A missing or empty `scope.project_id` or `scope.location_id` fails the connection creation with
+A missing or empty `scope.project_id` or `scope.location_id`, or a `scope.project_id` holding only
+commas or spaces, fails the connection creation with
 `location_id and project_id parameters are mandatory`.
 
 !!! note
@@ -365,7 +366,18 @@ never declared twice.
 
 When the SQL cannot be read, a warning is logged and the view gets lineage like a table, from the
 configured strategy: only if the Data Lineage API recorded, within its retention window, the job
-that created the view.
+that created the view. The same applies in two cases:
+
+- **Legacy SQL**: the platform cannot parse views written in BigQuery legacy SQL, so their SQL is
+  not used. The connector logs `google_dataplex_view_query_legacy_sql` for each of them.
+- **BigQuery unreachable**: after 3 connection failures in a row, the connector stops reading the
+  SQL of views until the scanner reopens the connection, and logs
+  `google_dataplex_view_query_unreachable`.
+
+!!! warning "Import the source tables before their views"
+    The source tables of a view are matched when the view is imported. A view imported before its
+    source tables has no lineage, and importing it again is not enough: its lineage is computed
+    again only once the view is deleted from the catalog and imported again, or its SQL changes.
 
 #### Sources
 
@@ -385,7 +397,7 @@ lineage events reached the Data Lineage API; Google does not produce them on its
 
 - **Job activity, not table history**: lineage reflects the jobs the API has recorded, over its
   fixed **30-day** retention. A table last written before that window shows no lineage. Views are
-  not affected when their SQL can be read.
+  not affected when their SQL can be read and is not legacy SQL.
 - Nothing is recorded before the Data Lineage API is **enabled** on the project, and a link is
   not readable as soon as its job ends: on the jobs observed, from about 40 minutes to the next
   day.
@@ -415,8 +427,8 @@ the strategy you use.
 
 !!! note
     Without `bigquery.tables.get`, the synchronization continues: the connector logs
-    `google_dataplex_view_query_permission_denied` once per project and extraction request, and
-    the views get the lineage of the configured strategy.
+    `google_dataplex_view_query_permission_denied` once per project each time the scanner opens the
+    connection, and the views get the lineage of the configured strategy.
 
 !!! note
     With `process_crawl`, a denied process listing, or denied runs or events, is logged as a
@@ -483,12 +495,15 @@ The table below lists the connection properties handled by the Google Dataplex c
 
 | Symptom | Likely cause | Fix |
 | :--- | :--- | :--- |
-| `location_id and project_id parameters are mandatory` | `scope.project_id` or `scope.location_id` missing or empty | Set both, under `scope` — not under `connection` |
+| `location_id and project_id parameters are mandatory` | `scope.project_id` or `scope.location_id` missing or empty, or `scope.project_id` holding only commas or spaces | Set both, under `scope` — not under `connection` |
 | No object cataloged, warning `google_dataplex_no_entry_groups_found` | `scope.location_id` is not the location of the entries, or holds a list | Set the single location of the BigQuery datasets; declare one connection per location |
 | `403` on every call, although the permissions are granted | The Dataplex API or the Data Lineage API is not enabled on the project | Enable the API |
 | Objects sync but no lineage appears, with `data_lineage_api`, and no warning | The service account lacks `datalineage.events.get` | Grant `roles/datalineage.viewer` — see [Required privileges](#required-privileges) |
 | Lineage missing for tables written by jobs run in another project | `process_crawl` never reads those projects; with the other strategies, the job project is not readable | Switch to `data_lineage_api` or `data_lineage_streaming`, and grant `roles/datalineage.viewer` on the job project |
 | Lineage missing for a table written by several jobs, with `process_crawl` | Only the last run of each process is read | Switch to `data_lineage_api` or `data_lineage_streaming` |
 | No lineage on old views, warning `google_dataplex_view_query_permission_denied` | The service account cannot read the view definitions, or the BigQuery API is not enabled on the project | Grant `roles/bigquery.metadataViewer` on the project, and enable the BigQuery API — see [Required privileges](#required-privileges) |
+| No lineage on old views, warning `google_dataplex_view_query_legacy_sql` | The view is written in BigQuery legacy SQL, which the platform cannot parse | Rewrite the view in GoogleSQL |
+| No lineage on old views, warning `google_dataplex_view_query_unreachable` | The scanner cannot reach the BigQuery API | Open port 443 to `bigquery.googleapis.com`, or check the proxy settings |
+| No lineage on a view, and no warning | The view was imported before its source tables | Import the source tables, then delete the view from the catalog and import it again — see [Views & materialized views](#views-materialized-views) |
 | No lineage from Cloud Storage, warning `google_cloud_lineage_unsupported_source_type` | Cloud Storage sources are not resolved by this connector | Catalog these tables with the BigQuery connector |
 | No lineage on a recently enabled project | Google records nothing before the Data Lineage API is enabled on the project | Wait — a job's lineage appears up to 24 hours after it runs. Activity from before the API was enabled is never recovered |
