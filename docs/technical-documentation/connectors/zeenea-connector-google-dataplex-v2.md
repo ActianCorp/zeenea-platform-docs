@@ -24,7 +24,7 @@ read from the Google Cloud Data Lineage API, across one or several Google Cloud 
 | Copy jobs | :material-check-circle:{ .green } Supported — table-to-table |
 | Views | :material-check-circle:{ .green } Table-to-table, only from the Data Lineage API² |
 | Jobs run in another project | :material-check-circle:{ .green } Supported with `data_lineage_api` and `data_lineage_streaming` — not with `process_crawl` |
-| Load jobs from Cloud Storage | :material-close-circle:{ .red } Not supported |
+| Load jobs from Cloud Storage | :material-check-circle:{ .green } Supported — from the source bucket |
 | **Classification & governance** | |
 | BigQuery labels | :material-close-circle:{ .red } Not supported |
 | Policy tags & column-level security | :material-close-circle:{ .red } Not supported |
@@ -366,7 +366,7 @@ The API names every source as `{system}:{name}`, and the connector maps the syst
 | :--- | :--- |
 | BigQuery | The table, with the entry group of the extracted table. The edge resolves only if this connection catalogs the source table in that same entry group. |
 | Redshift, MySQL, Oracle, PostgreSQL, SQL Server, Db2, Snowflake, Hive | The table of the matching connector, matched by host and port — by account for Snowflake. A source with no host is skipped. |
-| Cloud Storage | **Not resolved** — the API reports Cloud Storage sources at bucket level (`gcs:{bucket}`), which this connector skips with a `google_cloud_lineage_unsupported_source_type` warning. Use the BigQuery connector for load jobs from Cloud Storage. |
+| Cloud Storage | The source bucket of a load job, not the loaded files or folders. The edge resolves only if a Google Cloud Storage connection catalogs the bucket itself, with `inventory.strategy = "legacy"`, and has `gs-{bucket}` in its `alias` list. |
 
 Any other system, or a name the connector cannot parse, is logged and skipped. A source repeated
 in several links is declared once. Links from systems outside Google Cloud appear only if their
@@ -469,5 +469,5 @@ The table below lists the connection properties handled by the Google Dataplex c
 | Objects sync but no lineage appears, with `data_lineage_api`, and no warning | The service account lacks `datalineage.events.get` | Grant `roles/datalineage.viewer` — see [Required privileges](#required-privileges) |
 | Lineage missing for tables written by jobs run in another project | `process_crawl` never reads those projects; with the other strategies, the job project is not readable | Switch to `data_lineage_api` or `data_lineage_streaming`, and grant `roles/datalineage.viewer` on the job project |
 | Lineage missing for a table written by several jobs, with `process_crawl` | Only the last run of each process is read | Switch to `data_lineage_api` or `data_lineage_streaming` |
-| No lineage from Cloud Storage, warning `google_cloud_lineage_unsupported_source_type` | Cloud Storage sources are not resolved by this connector | Catalog these tables with the BigQuery connector |
+| A table loaded from Cloud Storage shows a data process with no input | The source bucket is not cataloged as one dataset, or `gs-{bucket}` is missing from the `alias` list of the Google Cloud Storage connection | On that connection, set `inventory.strategy = "legacy"` and add `gs-{bucket}` to `alias` |
 | No lineage on a recently enabled project | Google records nothing before the Data Lineage API is enabled on the project | Wait — a job's lineage appears up to 24 hours after it runs. Activity from before the API was enabled is never recovered |
