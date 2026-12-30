@@ -17,7 +17,7 @@ read from the Google Cloud Data Lineage API, across one or several Google Cloud 
 | BigQuery table entries (tables, external tables, views) and their fields | :material-check-circle:{ .green } Supported |
 | Other Dataplex entries (Cloud Storage, custom entry types…) | :material-close-circle:{ .red } Not supported |
 | Technical properties (e.g. table type) | :material-check-circle:{ .green } Supported |
-| Primary & foreign keys | :material-close-circle:{ .red } Not supported |
+| Primary & foreign keys | :material-check-circle:{ .green } Supported |
 | Nested & repeated columns | :material-close-circle:{ .red } Not supported — imported as a single field |
 | **Lineage** | |
 | Table transformation jobs | :material-check-circle:{ .green } Supported — table-to-table, and field-to-field with `data_lineage_streaming`¹ |
@@ -223,6 +223,10 @@ cataloged.
 **Dataset** — a BigQuery table entry:
 
 - **Name & description** — the table name, and the description of the entry source
+- **Primary key** — which of its fields form the primary key
+- **Foreign keys** — links from its fields to fields in other datasets. The link resolves only if
+  the referenced table is cataloged in the same entry group. A foreign key with no name, no
+  referenced table, or a missing column is skipped.
 - **Project Id** and **Entry Project** — the Google Cloud project of the table
 - **Location Id** — the location of the entry source, such as `europe-west1`
 - **Entry Group**, **Entry Dataset**, **Entry Table** — the entry group, BigQuery dataset and
@@ -254,7 +258,8 @@ cataloged.
 !!! note
     Extraction is best-effort: an entry that cannot be read is logged and not imported, and the
     other entries are still imported. A schema that cannot be read yields a dataset without
-    fields.
+    fields. A foreign key that cannot be read is logged and skipped, and its table is still
+    imported.
 
 !!! warning "Custom entry groups in another project"
     At extraction, the connector reads each entry back from the project of its BigQuery table.
