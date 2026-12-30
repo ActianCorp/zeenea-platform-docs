@@ -1,0 +1,132 @@
+{
+  "visualizations": [
+    {
+      "name": "Sales dashboard",
+      "description": "Monthly revenue by customer segment.",
+      "itemIdentifier": [{ "key": "report", "value": "sales-dashboard" }],
+      "labelIdentifier": ["Sales"],
+      "owner": {
+        "role": "Owner",
+        "email": "john.smith@example.com",
+        "firstname": "John",
+        "lastname": "Smith"
+      },
+      "properties": {
+        "Type": "Dashboard",
+        "Format": "PBIX",
+        "Project": "Sales",
+        "Source System": "Example BI",
+        "Creation Date": "2026-01-15",
+        "Created By": "John Smith",
+        "Business unit": "Retail"
+      },
+      "fields": [
+        {
+          "name": "Revenue",
+          "description": "Revenue of the month, in euros.",
+          "dataType": "double",
+          "sourceField": [
+            {
+              "itemIdentifier": [
+                { "key": "report", "value": "sales-dashboard" },
+                { "key": "dataset", "value": "revenue-by-segment" },
+                { "key": "field_key", "value": "revenue" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Segment",
+          "dataType": "string",
+          "sourceField": [
+            {
+              "itemIdentifier": [
+                { "key": "report", "value": "sales-dashboard" },
+                { "key": "dataset", "value": "revenue-by-segment" },
+                { "key": "field_key", "value": "segment" }
+              ]
+            }
+          ]
+        }
+      ],
+      "sourceDatasets": [
+        {
+          "name": "Revenue by segment",
+          "description": "The query feeding the dashboard.",
+          "itemIdentifier": [
+            { "key": "report", "value": "sales-dashboard" },
+            { "key": "dataset", "value": "revenue-by-segment" }
+          ],
+          "labelIdentifier": ["Sales", "Sales dashboard"],
+          "properties": {
+            "Type": "Query"
+          },
+          "fields": [
+            {
+              "name": "segment",
+              "dataType": "string"
+            },
+            {
+              "name": "revenue",
+              "dataType": "double"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lineage": [
+    {
+      "name": "Feed revenue by segment",
+      "itemIdentifier": [{ "key": "process", "value": "feed-revenue-by-segment" }],
+      "inputs": [
+        {
+          "itemIdentifier": [
+            { "key": "database", "value": "billing" },
+            { "key": "schema", "value": "dbo" },
+            { "key": "table", "value": "invoices" }
+          ],
+          "dataSourceIdentifier": [
+            { "key": "host", "value": "sql.example.com" },
+            { "key": "port", "value": "1433" }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "itemIdentifier": [
+            { "key": "report", "value": "sales-dashboard" },
+            { "key": "dataset", "value": "revenue-by-segment" }
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "sources": [
+            {
+              "itemIdentifier": [
+                { "key": "database", "value": "billing" },
+                { "key": "schema", "value": "dbo" },
+                { "key": "table", "value": "invoices" },
+                { "key": "column", "value": "amount" }
+              ],
+              "dataSourceIdentifier": [
+                { "key": "host", "value": "sql.example.com" },
+                { "key": "port", "value": "1433" }
+              ]
+            }
+          ],
+          "targets": [
+            {
+              "itemIdentifier": [
+                { "key": "report", "value": "sales-dashboard" },
+                { "key": "dataset", "value": "revenue-by-segment" },
+                { "key": "field_key", "value": "revenue" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
