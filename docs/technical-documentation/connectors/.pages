@@ -72,7 +72,9 @@ nav:
     - Power BI Online (Deprecated): powerbi-saas.md
     - Power BI Online (V2): powerbi-saas-v2
     - Qlik Cloud: qlik-cloud
+    - Qlik Cloud (V2): qlik-cloud-v2
     - Qlik Sense: qlik-sense
+    - Qlik Sense (V2): qlik-sense-v2
     - Salesforce: salesforce2
     - Salesforce (Safyr): salesforce
     - SAP Analytics Cloud: sap-analytics-cloud
