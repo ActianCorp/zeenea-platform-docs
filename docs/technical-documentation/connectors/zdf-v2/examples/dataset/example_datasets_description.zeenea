@@ -1,0 +1,224 @@
+{
+  "datasets": [
+    {
+      "name": "customers",
+      "description": "Customers of the online shop.\n\nOne row per customer account.",
+      "itemIdentifier": [{ "key": "dataset", "value": "customers" }],
+      "labelIdentifier": ["CRM"],
+      "owner": {
+        "role": "Data Owner",
+        "email": "jane.doe@example.com",
+        "firstname": "Jane",
+        "lastname": "Doe"
+      },
+      "properties": {
+        "Type": "Table",
+        "Format": "Parquet",
+        "Number of Rows": "1250000",
+        "Location": "s3://example-bucket/crm/customers/",
+        "Tags": "pii, crm",
+        "Business domain": "Sales",
+        "Retention (years)": 7
+      },
+      "fields": [
+        {
+          "name": "customer_id",
+          "description": "Unique identifier of the customer.",
+          "dataType": "long",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "email",
+          "description": "Contact e-mail address of the customer.",
+          "nativeType": "varchar",
+          "dataType": "string",
+          "nullable": false,
+          "properties": {
+            "Length": "255",
+            "PII": "yes"
+          }
+        },
+        {
+          "name": "created_at",
+          "nativeType": "timestamptz",
+          "dataType": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "phone_numbers",
+          "nativeType": "array<string>",
+          "dataType": "string",
+          "nullable": true,
+          "multivalued": true
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "description": "Orders placed by the customers.",
+      "itemIdentifier": [{ "key": "dataset", "value": "orders" }],
+      "labelIdentifier": ["Sales", "Orders"],
+      "properties": {
+        "Type": "Table"
+      },
+      "fields": [
+        {
+          "name": "order_id",
+          "dataType": "long",
+          "nullable": false,
+          "primaryKey": true
+        },
+        {
+          "name": "customer_id",
+          "dataType": "long",
+          "nullable": false
+        },
+        {
+          "name": "total_amount",
+          "nativeType": "decimal(12,2)",
+          "dataType": "double",
+          "nullable": false
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "fk_orders_customers",
+          "datasetIdentifier": [{ "key": "dataset", "value": "customers" }],
+          "sourceFields": ["customer_id"],
+          "targetFields": ["customer_id"]
+        }
+      ]
+    },
+    {
+      "name": "active_customers",
+      "description": "The customers who ordered during the last year. The source lineage is declared on the dataset and on its fields.",
+      "itemIdentifier": [{ "key": "dataset", "value": "active_customers" }],
+      "labelIdentifier": ["CRM"],
+      "properties": {
+        "Type": "View"
+      },
+      "sourceDatasets": [
+        { "itemIdentifier": [{ "key": "dataset", "value": "customers" }] },
+        { "itemIdentifier": [{ "key": "dataset", "value": "orders" }] }
+      ],
+      "fields": [
+        {
+          "name": "customer_id",
+          "dataType": "long",
+          "primaryKey": true,
+          "sourceField": [
+            {
+              "itemIdentifier": [
+                { "key": "dataset", "value": "customers" },
+                { "key": "field_key", "value": "customer_id" }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "last_order_amount",
+          "dataType": "double",
+          "sourceField": [
+            {
+              "itemIdentifier": [
+                { "key": "dataset", "value": "orders" },
+                { "key": "field_key", "value": "total_amount" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "invoices",
+      "description": "A SQL Server table described in a ZDF file: it is matched with the table imported by the SQL Server connector.",
+      "itemIdentifier": [
+        { "key": "database", "value": "billing" },
+        { "key": "schema", "value": "dbo" },
+        { "key": "table", "value": "invoices" }
+      ],
+      "dataSourceIdentifier": [
+        { "key": "host", "value": "sql.example.com" },
+        { "key": "port", "value": "1433" }
+      ],
+      "labelIdentifier": ["billing", "dbo"],
+      "properties": {
+        "Type": "Table"
+      },
+      "fields": [
+        {
+          "name": "invoice_id",
+          "nativeType": "int",
+          "primaryKey": true,
+          "itemIdentifier": [
+            { "key": "database", "value": "billing" },
+            { "key": "schema", "value": "dbo" },
+            { "key": "table", "value": "invoices" },
+            { "key": "column", "value": "invoice_id" }
+          ]
+        },
+        {
+          "name": "amount",
+          "nativeType": "money",
+          "dataType": "double",
+          "itemIdentifier": [
+            { "key": "database", "value": "billing" },
+            { "key": "schema", "value": "dbo" },
+            { "key": "table", "value": "invoices" },
+            { "key": "column", "value": "amount" }
+          ]
+        }
+      ]
+    }
+  ],
+  "lineage": [
+    {
+      "name": "Load customers",
+      "description": "Copies the customers of the CRM database into the customers dataset.",
+      "itemIdentifier": [{ "key": "process", "value": "load-customers" }],
+      "inputs": [
+        {
+          "itemIdentifier": [
+            { "key": "schema", "value": "public" },
+            { "key": "table", "value": "customer_accounts" }
+          ],
+          "dataSourceIdentifier": [
+            { "key": "host", "value": "pg.example.com" },
+            { "key": "port", "value": "5432" }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "itemIdentifier": [{ "key": "dataset", "value": "customers" }]
+        }
+      ],
+      "operations": [
+        {
+          "sources": [
+            {
+              "itemIdentifier": [
+                { "key": "schema", "value": "public" },
+                { "key": "table", "value": "customer_accounts" },
+                { "key": "column", "value": "mail" }
+              ],
+              "dataSourceIdentifier": [
+                { "key": "host", "value": "pg.example.com" },
+                { "key": "port", "value": "5432" }
+              ]
+            }
+          ],
+          "targets": [
+            {
+              "itemIdentifier": [
+                { "key": "dataset", "value": "customers" },
+                { "key": "field_key", "value": "email" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

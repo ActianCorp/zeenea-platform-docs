@@ -1,0 +1,103 @@
+{
+  "lineage": [
+    {
+      "name": "Nightly orders export",
+      "description": "Exports the orders of the day to the data lake.",
+      "itemIdentifier": [{ "key": "process", "value": "nightly-orders-export" }],
+      "owner": {
+        "role": "Responsible",
+        "email": "jane.doe@example.com",
+        "firstname": "Jane",
+        "lastname": "Doe"
+      },
+      "properties": {
+        "Schedule": "Every day at 02:00",
+        "Criticality": 2
+      },
+      "inputs": [
+        {
+          "itemIdentifier": [
+            { "key": "schema", "value": "public" },
+            { "key": "table", "value": "orders" }
+          ],
+          "dataSourceIdentifier": [
+            { "key": "host", "value": "pg.example.com" },
+            { "key": "port", "value": "5432" }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "itemIdentifier": [
+            { "key": "bucket", "value": "example-bucket" },
+            { "key": "prefix", "value": "exports/orders" }
+          ],
+          "dataSourceIdentifier": [
+            { "key": "type", "value": "s3" },
+            { "key": "region", "value": "eu-west-1" }
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "sources": [
+            {
+              "itemIdentifier": [
+                { "key": "schema", "value": "public" },
+                { "key": "table", "value": "orders" },
+                { "key": "column", "value": "total_amount" }
+              ],
+              "dataSourceIdentifier": [
+                { "key": "host", "value": "pg.example.com" },
+                { "key": "port", "value": "5432" }
+              ]
+            }
+          ],
+          "targets": [
+            {
+              "itemIdentifier": [
+                { "key": "bucket", "value": "example-bucket" },
+                { "key": "prefix", "value": "exports/orders" },
+                { "key": "column", "value": "amount" }
+              ],
+              "dataSourceIdentifier": [
+                { "key": "type", "value": "s3" },
+                { "key": "region", "value": "eu-west-1" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Refresh of the invoices cache",
+      "description": "A process declared without data source of its own: it belongs to the data source of the connection. Its references to items of other connections always declare their data source.",
+      "itemIdentifier": [{ "key": "process", "value": "refresh-invoices-cache" }],
+      "inputs": [
+        {
+          "itemIdentifier": [
+            { "key": "database", "value": "billing" },
+            { "key": "schema", "value": "dbo" },
+            { "key": "table", "value": "invoices" }
+          ],
+          "dataSourceIdentifier": [
+            { "key": "host", "value": "sql.example.com" },
+            { "key": "port", "value": "1433" }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "itemIdentifier": [
+            { "key": "schema", "value": "public" },
+            { "key": "table", "value": "invoices_cache" }
+          ],
+          "dataSourceIdentifier": [
+            { "key": "host", "value": "pg.example.com" },
+            { "key": "port", "value": "5432" }
+          ]
+        }
+      ]
+    }
+  ]
+}

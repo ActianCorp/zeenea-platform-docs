@@ -55,9 +55,10 @@
 | [Tibco Data Virtualization](./tibco-data-virtualization/tibco-data-virtualization.md)<br />[Tibco Spotfire](./tibco-spotfire.md) (*Deprecated*) | Tibco | 54 | [tibco-connector-plugin-4.0.1.zip](https://plugins.zeenea.app/tibco-connector-plugin/tibco-connector-plugin-4.0.1.zip) |
 | [Tibco Spotfire (V2)](./tibco-spotfire-v2/tibco-spotfire-v2.md) | Tibco V2 | 88 | [tibco-v2-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/tibco-v2-connector-plugin/tibco-v2-connector-plugin-1.0.0.zip) |
 | [Generic Dataset](./generic-dataset.md) (\*\*) (*Deprecated*) | Generic Dataset | 54 | [dataset-connector-plugin-1.0.0.zip](https://plugins.zeenea.app/dataset-connector-plugin/dataset-connector-plugin-1.0.0.zip) |
-| [Zeenea Descriptor Format Dataset](./zdf/zdf.md) (\*\*) | Generic Dataset | 54 | [zdf-connector-plugin-2.0.1.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-2.0.1.zip) |
-| [Zeenea Descriptor Format Visualization](./zdf/zdf.md) (\*\*) | Generic Visualization | 54 | [zdf-connector-plugin-2.0.1.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-2.0.1.zip) |
-| [Zeenea Descriptor Format Lineage](./zdf/zdf.md) (\*\*) | Generic Lineage | 54 | [zdf-connector-plugin-2.0.1.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-2.0.1.zip) |
+| [Zeenea Descriptor Format Dataset](./zdf/zdf.md) (\*\*) (*Deprecated*) | Generic Dataset | 54 | [zdf-connector-plugin-2.0.1.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-2.0.1.zip) |
+| [Zeenea Descriptor Format Visualization](./zdf/zdf.md) (\*\*) (*Deprecated*) | Generic Visualization | 54 | [zdf-connector-plugin-2.0.1.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-2.0.1.zip) |
+| [Zeenea Descriptor Format Lineage](./zdf/zdf.md) (\*\*) (*Deprecated*) | Generic Lineage | 54 | [zdf-connector-plugin-2.0.1.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-2.0.1.zip) |
+| [Zeenea Descriptor Format Dataset (V2)](./zdf-v2/zdf-v2.md)<br />[Zeenea Descriptor Format Visualization (V2)](./zdf-v2/zdf-v2.md)<br />[Zeenea Descriptor Format Lineage (V2)](./zdf-v2/zdf-v2.md) | ZDF | 104 | [zdf-connector-plugin-3.0.0.zip](https://plugins.zeenea.app/zdf-connector-plugin/zdf-connector-plugin-3.0.0.zip) |
 
 (*) Safyr connectors require Safyr third party solution from Silwood.
 

@@ -1,4 +1,16 @@
-# Adding a Zeenea Descriptor Format (ZDF) Connection
+---
+search:
+  boost: 0.3
+---
+
+# Adding a Zeenea Descriptor Format (ZDF) Connection (Deprecated)
+
+## Deprecated
+
+The Zeenea Descriptor Format (ZDF) plugin connectors (`zdf-dataset`, `zdf-visualization` and `zdf-lineage`) have been deprecated. You can use the [Zeenea Descriptor Format (ZDF) (V2)](../zdf-v2/zdf-v2.md) connectors instead.
+
+!!! warning
+    The files of the ZDF (V2) connectors are not compatible with the files of these connectors. See [Migrating from ZDF v1](../zdf-v2/zdf-v2.md#migrating-from-zdf-v1).
 
 ## Connectors
 
